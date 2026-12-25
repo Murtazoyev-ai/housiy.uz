@@ -299,31 +299,74 @@
       `).join('');
     }
 
+    const PREVIEW_GRADIENTS = {
+      emerald: 'from-emerald-950 via-teal-900 to-zinc-900',
+      amber: 'from-amber-950 via-orange-900 to-zinc-900',
+      indigo: 'from-indigo-950 via-slate-900 to-zinc-950',
+      rose: 'from-rose-950 via-zinc-900 to-black',
+      zinc: 'from-zinc-900 via-neutral-800 to-zinc-950'
+    };
+
     function renderGalleryEditor() {
       const el = document.getElementById('galleryLinksEditor');
-      el.innerHTML = galleryLinks.map((item, idx) => `
-        <div class="border border-zinc-800 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-zinc-900/30">
-          <input value="${item.titleUz}" onchange="galleryLinks[${idx}].titleUz=this.value" placeholder="Nomi (UZ)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
-          <input value="${item.titleEn}" onchange="galleryLinks[${idx}].titleEn=this.value" placeholder="Title (EN)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
-          <input value="${item.url}" onchange="galleryLinks[${idx}].url=this.value" placeholder="URL (#posts, #contact, https://...)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
-          <input value="${item.subtitleUz}" onchange="galleryLinks[${idx}].subtitleUz=this.value" placeholder="Tavsif (UZ)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
-          <select onchange="galleryLinks[${idx}].actionType=this.value" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs">
-            <option value="external" ${item.actionType === 'external' ? 'selected' : ''}>Tashqi havola (URL)</option>
-            <option value="tab-posts" ${item.actionType === 'tab-posts' ? 'selected' : ''}>Postlar bo'limi</option>
-            <option value="tab-contact" ${item.actionType === 'tab-contact' ? 'selected' : ''}>Bog'lanish bo'limi</option>
-          </select>
-          <div class="flex items-center justify-between gap-2">
-            <select onchange="galleryLinks[${idx}].accent=this.value" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs flex-grow">
-              <option value="emerald" ${item.accent === 'emerald' ? 'selected' : ''}>Emerald</option>
-              <option value="amber" ${item.accent === 'amber' ? 'selected' : ''}>Amber</option>
-              <option value="indigo" ${item.accent === 'indigo' ? 'selected' : ''}>Indigo</option>
-              <option value="rose" ${item.accent === 'rose' ? 'selected' : ''}>Rose</option>
-              <option value="zinc" ${item.accent === 'zinc' ? 'selected' : ''}>Minimal Dark</option>
+      el.innerHTML = galleryLinks.map((item, idx) => {
+        const grad = PREVIEW_GRADIENTS[item.accent] || PREVIEW_GRADIENTS.zinc;
+        return `
+        <div class="border border-zinc-800 p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 bg-zinc-900/30 items-center">
+          <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input value="${item.titleUz}" oninput="galleryLinks[${idx}].titleUz=this.value;updatePreview(${idx})" placeholder="Nomi (UZ)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <input value="${item.titleEn}" oninput="galleryLinks[${idx}].titleEn=this.value" placeholder="Title (EN)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <input value="${item.url}" onchange="galleryLinks[${idx}].url=this.value" placeholder="URL (#posts, #contact, https://...)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <input value="${item.subtitleUz}" oninput="galleryLinks[${idx}].subtitleUz=this.value;updatePreview(${idx})" placeholder="Tavsif (UZ)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <select onchange="galleryLinks[${idx}].actionType=this.value" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs">
+              <option value="external" ${item.actionType === 'external' ? 'selected' : ''}>Tashqi havola (URL)</option>
+              <option value="tab-posts" ${item.actionType === 'tab-posts' ? 'selected' : ''}>Postlar bo'limi</option>
+              <option value="tab-contact" ${item.actionType === 'tab-contact' ? 'selected' : ''}>Bog'lanish bo'limi</option>
             </select>
-            <button onclick="galleryLinks.splice(${idx},1);renderGalleryEditor()" class="text-xs text-red-400 px-2">✕</button>
+            <div class="flex items-center justify-between gap-2">
+              <select onchange="galleryLinks[${idx}].accent=this.value;updatePreview(${idx})" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs flex-grow">
+                <option value="emerald" ${item.accent === 'emerald' ? 'selected' : ''}>Emerald (Yashil ramka)</option>
+                <option value="amber" ${item.accent === 'amber' ? 'selected' : ''}>Amber (Oltin ramka)</option>
+                <option value="indigo" ${item.accent === 'indigo' ? 'selected' : ''}>Indigo (Ko'k ramka)</option>
+                <option value="rose" ${item.accent === 'rose' ? 'selected' : ''}>Rose (Qizil ramka)</option>
+                <option value="zinc" ${item.accent === 'zinc' ? 'selected' : ''}>Minimal Dark (Qora ramka)</option>
+              </select>
+              <button onclick="galleryLinks.splice(${idx},1);renderGalleryEditor()" class="text-xs text-red-400 px-2 hover:text-red-300">✕</button>
+            </div>
+          </div>
+
+          <!-- Live Frame Preview -->
+          <div class="lg:col-span-4">
+            <div class="p-2 border border-zinc-700 bg-black/50">
+              <div id="preview-box-${idx}" class="aspect-[16/10] bg-gradient-to-br ${grad} p-4 flex flex-col justify-between text-white transition-all">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-[8px] tracking-widest uppercase px-1.5 py-0.5 border border-white/30">INTERAKTIV HAVOLA</span>
+                  <span class="text-xs">↗</span>
+                </div>
+                <div>
+                  <p id="preview-title-${idx}" class="font-serif text-lg leading-tight truncate">${item.titleUz}</p>
+                  <p id="preview-sub-${idx}" class="text-[10px] text-white/70 truncate mt-0.5">${item.subtitleUz}</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
+    }
+
+    function updatePreview(idx) {
+      const item = galleryLinks[idx];
+      if (!item) return;
+      const box = document.getElementById(`preview-box-${idx}`);
+      const title = document.getElementById(`preview-title-${idx}`);
+      const sub = document.getElementById(`preview-sub-${idx}`);
+      if (title) title.textContent = item.titleUz || 'Sarlavha';
+      if (sub) sub.textContent = item.subtitleUz || '';
+      if (box) {
+        const grad = PREVIEW_GRADIENTS[item.accent] || PREVIEW_GRADIENTS.zinc;
+        box.className = `aspect-[16/10] bg-gradient-to-br ${grad} p-4 flex flex-col justify-between text-white transition-all`;
+      }
     }
 
     function addGalleryLink() {

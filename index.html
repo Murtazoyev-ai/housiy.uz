@@ -81,7 +81,6 @@
     <div class="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
       <button onclick="switchTab('gallery')" class="text-left group">
         <span class="text-2xl sm:text-3xl font-black tracking-[-0.06em] block leading-none">HOUSIY</span>
-        <span class="text-[10px] font-mono uppercase tracking-[0.25em] opacity-50 group-hover:opacity-100 transition-opacity" data-i18n="subtitle">Zamonaviy San'at Galereyasi</span>
       </button>
 
       <!-- Navigation -->
@@ -191,6 +190,16 @@
             </div>
             <span class="text-2xl group-hover:translate-x-2 transition-transform">→</span>
           </a>
+
+          <a href="mailto:alishermurtazoyev4@gmail.com"
+             class="group flex items-center justify-between p-6 border border-zinc-800/70 hover:border-current transition-all duration-300">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-widest opacity-50 block mb-1">04 · Email</span>
+              <span class="text-xl sm:text-2xl font-bold tracking-tight">Gmail</span>
+              <span class="text-xs font-mono opacity-50 ml-2">alishermurtazoyev4@gmail.com</span>
+            </div>
+            <span class="text-2xl group-hover:translate-x-2 transition-transform">→</span>
+          </a>
         </div>
       </div>
     </section>
@@ -209,10 +218,7 @@
   <footer class="border-t border-zinc-800/50 py-8 mt-12">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono opacity-55">
       <p>HOUSIY · 2026</p>
-      <div class="flex items-center gap-6">
-        <span data-i18n="rights">Barcha huquqlar himoyalangan</span>
-        <a href="/admin" class="underline underline-offset-4 hover:opacity-100">Admin</a>
-      </div>
+      <span data-i18n="rights">Barcha huquqlar himoyalangan</span>
     </div>
   </footer>
 
@@ -239,6 +245,7 @@
         rights: 'Barcha huquqlar himoyalangan',
         interactiveBadge: 'INTERAKTIV HAVOLA',
         openLink: "Ochish →",
+        moreInfo: "Surat haqida batafsil (Wikipedia) ↗",
         emptyPosts: "Hozircha bu toifada postlar yo'q.",
         jokes: [
           "Flashbang! 💥 Hazil — ko'zoynak shart emas, yorug'lik yoqildi.",
@@ -266,6 +273,7 @@
         rights: 'All rights reserved',
         interactiveBadge: 'INTERACTIVE LINK',
         openLink: 'Enter →',
+        moreInfo: 'About this artwork (Wikipedia) ↗',
         emptyPosts: 'No posts in this category yet.',
         jokes: [
           "Flashbang! 💥 Just kidding — welcome to the bright side of the gallery.",
@@ -288,7 +296,8 @@
         mediumEn: 'Oil on canvas · MoMA Collection',
         descUz: "Post-impressionizmning eng mashhur durdonasi. Tungi osmondagi girdoblar va sokin qishloq o'rtasidagi keskin harakat.",
         descEn: 'One of the most recognized works in modern culture, capturing swirling night skies over a quiet village.',
-        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/1280px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg?width=1200',
+        wiki: 'https://en.wikipedia.org/wiki/The_Starry_Night',
         fallbackBg: 'linear-gradient(135deg, #0f172a, #1d4ed8, #facc15)'
       },
       {
@@ -302,7 +311,8 @@
         mediumEn: 'Oil on canvas · Mauritshuis',
         descUz: "Gollandiya oltin davrining sirli portreti. Yorug'lik va nigohning mukammal uyg'unligi.",
         descEn: 'A masterwork of Dutch Golden Age painting, celebrated for its luminous gaze and intimacy.',
-        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/800px-1665_Girl_with_a_Pearl_Earring.jpg',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/1665_Girl_with_a_Pearl_Earring.jpg?width=900',
+        wiki: 'https://en.wikipedia.org/wiki/Girl_with_a_Pearl_Earring',
         fallbackBg: 'linear-gradient(135deg, #18181b, #0369a1, #eab308)'
       },
       {
@@ -316,7 +326,8 @@
         mediumEn: 'Woodblock print (Ukiyo-e)',
         descUz: "Tabiat qudrati va Fudzi tog'ining sokinligi o'rtasidagi abadiy muvozanat.",
         descEn: 'An iconic ukiyo-e print contrasting the raw power of the sea with Mount Fuji in the distance.',
-        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Tsunami_by_hokusai_19th_century.jpg/1280px-Tsunami_by_hokusai_19th_century.jpg',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tsunami_by_hokusai_19th_century.jpg?width=1200',
+        wiki: 'https://en.wikipedia.org/wiki/The_Great_Wave_off_Kanagawa',
         fallbackBg: 'linear-gradient(135deg, #0c4a6e, #e0f2fe, #1e293b)'
       },
       {
@@ -330,8 +341,84 @@
         mediumEn: 'Oil on canvas · Bauhaus Period',
         descUz: "Geometrik shakllar va ranglar simfoniyasi — abstrakt san'atning cho'qqisi.",
         descEn: 'A symphony of geometric forms and tension, marking Kandinsky’s Bauhaus mastery.',
-        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Vassily_Kandinsky%2C_1923_-_Composition_8%2C_oil_on_canvas%2C_140_x_201_cm%2C_Solomon_R._Guggenheim_Museum%2C_New_York.jpg/1280px-Vassily_Kandinsky%2C_1923_-_Composition_8%2C_oil_on_canvas%2C_140_x_201_cm%2C_Solomon_R._Guggenheim_Museum%2C_New_York.jpg',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/4/47/Vassily_Kandinsky%2C_1923_-_Composition_8%2C_huile_sur_toile%2C_140_cm_x_201_cm%2C_Mus%C3%A9e_Guggenheim%2C_New_York.jpg',
+        wiki: 'https://en.wikipedia.org/wiki/Wassily_Kandinsky',
         fallbackBg: 'linear-gradient(135deg, #fef3c7, #dc2626, #1e3a8a)'
+      },
+      {
+        id: 'art-scream',
+        colSpan: 'md:col-span-5',
+        aspect: 'aspect-[3/4]',
+        titleUz: 'Qichqiriq',
+        titleEn: 'The Scream',
+        artist: 'Edvard Munch · 1893',
+        mediumUz: 'Karton, moybo‘yoq va pastel · Oslo',
+        mediumEn: 'Oil, tempera and pastel · National Gallery of Norway',
+        descUz: "Ekspressionizm ramzi — inson ruhiyatidagi xavotir va osmonning olovrang to'lqinlari.",
+        descEn: 'An icon of modern expressionism symbolizing existential anxiety against a blood-red sky.',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg?width=900',
+        wiki: 'https://en.wikipedia.org/wiki/The_Scream',
+        fallbackBg: 'linear-gradient(135deg, #7c2d12, #ea580c, #1e293b)'
+      },
+      {
+        id: 'art-son-of-man',
+        colSpan: 'md:col-span-7 md:mt-12',
+        aspect: 'aspect-[4/3]',
+        titleUz: 'Inson o‘g‘li',
+        titleEn: 'The Son of Man',
+        artist: 'René Magritte · 1964',
+        mediumUz: 'Tuvalga moybo‘yoq · Syurrealizm',
+        mediumEn: 'Oil on canvas · Surrealism',
+        descUz: "Yashil olma ortida yashiringan sirli nigoh — ko'rinadigan va yashirin dunyo o'rtasidagi ziddiyat.",
+        descEn: 'A surrealist self-portrait exploring the tension between what is visible and what is hidden.',
+        img: 'https://upload.wikimedia.org/wikipedia/en/e/e5/Magritte_TheSonOfMan.jpg',
+        wiki: 'https://en.wikipedia.org/wiki/The_Son_of_Man',
+        fallbackBg: 'linear-gradient(135deg, #334155, #16a34a, #0f172a)'
+      },
+      {
+        id: 'art-black-square',
+        colSpan: 'md:col-span-5',
+        aspect: 'aspect-square',
+        titleUz: 'Qora kvadrat',
+        titleEn: 'Black Square',
+        artist: 'Kazimir Malevich · 1915',
+        mediumUz: 'Tuvalga moybo‘yoq · Suprematizm',
+        mediumEn: 'Oil on linen · Suprematism',
+        descUz: "Suprematizmning bosh nuqtasi — shakl va rangdan xoli sof tuyg'u manifesti.",
+        descEn: 'The foundational manifesto of Suprematism, stripping painting down to pure geometric essence.',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kazimir_Malevich,_1915,_Black_Suprematic_Square,_oil_on_linen_canvas,_79.5_x_79.5_cm,_Tretyakov_Gallery,_Moscow.jpg?width=900',
+        wiki: 'https://en.wikipedia.org/wiki/Black_Square',
+        fallbackBg: 'linear-gradient(135deg, #000000, #18181b, #27272a)'
+      },
+      {
+        id: 'art-hunters',
+        colSpan: 'md:col-span-7 md:mt-10',
+        aspect: 'aspect-[16/10]',
+        titleUz: 'Qordagi ovchilar',
+        titleEn: 'The Hunters in the Snow',
+        artist: 'Pieter Bruegel the Elder · 1565',
+        mediumUz: 'Yog‘och panelga moybo‘yoq · Vena',
+        mediumEn: 'Oil on wood · Kunsthistorisches Museum',
+        descUz: "Shimoliy Uyg'onish davrining qishki manzarasi — sokin qishloq hayoti va muzlagan ko'llar.",
+        descEn: 'A Northern Renaissance winter panorama capturing quiet rural life across frozen valleys.',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_(Winter)_-_Google_Art_Project.jpg?width=1200',
+        wiki: 'https://en.wikipedia.org/wiki/The_Hunters_in_the_Snow',
+        fallbackBg: 'linear-gradient(135deg, #e2e8f0, #475569, #1e293b)'
+      },
+      {
+        id: 'art-balloon',
+        colSpan: 'md:col-span-6',
+        aspect: 'aspect-[4/3]',
+        titleUz: 'Shar ushlagan qiz',
+        titleEn: 'Girl with Balloon',
+        artist: 'Banksy · 2002',
+        mediumUz: 'Trafaret graffitisi · London',
+        mediumEn: 'Stencil mural · London',
+        descUz: "Umid hech qachon so'nmasligi haqidagi zamonaviy ko'cha san'ati ramzi.",
+        descEn: 'One of the most iconic contemporary street-art pieces — "There is always hope."',
+        img: 'https://upload.wikimedia.org/wikipedia/en/7/77/Girl_with_balloon.jpg',
+        wiki: 'https://en.wikipedia.org/wiki/Girl_with_Balloon',
+        fallbackBg: 'linear-gradient(135deg, #f4f4f5, #dc2626, #27272a)'
       }
     ];
 
@@ -344,16 +431,29 @@
       posts: [],
       galleryLinks: [
         {
-          id: 'link-websites',
-          titleUz: 'Mening Saytlarim',
-          titleEn: 'My Websites',
-          subtitleUz: 'Raqamli Loyihalar & Portfel',
-          subtitleEn: 'Digital Projects & Portfolio',
-          mediumUz: 'Interaktiv Installyatsiya · 2026',
-          mediumEn: 'Interactive Installation · 2026',
-          url: 'https://housiy.uz',
+          id: 'link-rapoo',
+          titleUz: 'Rapoo.uz',
+          titleEn: 'Rapoo.uz',
+          subtitleUz: 'Rapoo brendi aksessuarlari, sichqoncha va klaviaturalar rasmiy do‘koni',
+          subtitleEn: 'Official Rapoo peripherals, mice & keyboards store in Uzbekistan',
+          mediumUz: 'Mening Saytim · E-Commerce',
+          mediumEn: 'My Website · E-Commerce',
+          url: 'https://rapoo.uz',
           actionType: 'external',
           accent: 'emerald',
+          imageUrl: ''
+        },
+        {
+          id: 'link-ankicard',
+          titleUz: 'Ankicard.uz',
+          titleEn: 'Ankicard.uz',
+          subtitleUz: 'Interaktiv kartochkalar va tezkor eslab qolish (spaced repetition) platformasi',
+          subtitleEn: 'Interactive flashcards & spaced repetition learning platform',
+          mediumUz: 'Mening Saytim · EdTech',
+          mediumEn: 'My Website · EdTech',
+          url: 'https://ankicard.uz',
+          actionType: 'external',
+          accent: 'rose',
           imageUrl: ''
         },
         {
@@ -373,8 +473,8 @@
           id: 'link-contact',
           titleUz: "Bog'lanish",
           titleEn: 'Contact',
-          subtitleUz: 'Telegram · Instagram · YouTube',
-          subtitleEn: 'Telegram · Instagram · YouTube',
+          subtitleUz: 'Telegram · Instagram · YouTube · Gmail',
+          subtitleEn: 'Telegram · Instagram · YouTube · Gmail',
           mediumUz: 'Aloqa Zali · Ochiq',
           mediumEn: 'Contact Hall · Open',
           url: '#contact',
@@ -547,8 +647,12 @@
                   <h3 class="font-serif text-xl sm:text-2xl tracking-tight">${title}</h3>
                   <p class="text-xs font-mono opacity-60 mt-0.5">${a.artist}</p>
                   <p class="text-[11px] opacity-45 mt-0.5">${medium}</p>
+                  <a href="${a.wiki}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                     class="inline-block mt-1.5 text-[11px] font-mono text-blue-600 dark:text-blue-400 underline underline-offset-4 hover:text-blue-500">
+                    ${t.moreInfo}
+                  </a>
                 </div>
-                <span class="font-mono text-[10px] opacity-40">№ 0${i + 1}</span>
+                <span class="font-mono text-[10px] opacity-40">№ ${String(i + 1).padStart(2, '0')}</span>
               </div>
             </article>
           `;
@@ -611,6 +715,7 @@
       const title = lang === 'uz' ? a.titleUz : a.titleEn;
       const medium = lang === 'uz' ? a.mediumUz : a.mediumEn;
       const desc = lang === 'uz' ? a.descUz : a.descEn;
+      const moreInfo = I18N[lang].moreInfo;
 
       document.getElementById('lightboxBody').innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
@@ -623,6 +728,10 @@
             <p class="font-mono text-xs opacity-70">${a.artist}</p>
             <p class="text-xs opacity-50 border-b border-zinc-800 pb-4">${medium}</p>
             <p class="text-sm leading-relaxed opacity-85">${desc}</p>
+            <a href="${a.wiki}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 text-xs font-mono text-blue-400 underline underline-offset-4 hover:text-blue-300 pt-2">
+              ${moreInfo}
+            </a>
           </div>
         </div>
       `;
@@ -695,8 +804,8 @@
         if (p.linkUrl) {
           linkHtml = `
             <a href="${p.linkUrl}" target="_blank" rel="noopener noreferrer"
-               class="mt-4 flex items-center justify-between p-3.5 border border-zinc-700/60 hover:border-current transition-colors text-xs font-mono">
-              <span class="truncate pr-3">${p.linkLabel || p.linkUrl}</span>
+               class="mt-4 flex items-center justify-between p-3.5 border border-zinc-700/60 hover:border-blue-500 transition-colors text-xs font-mono text-blue-600 dark:text-blue-400 hover:text-blue-500">
+              <span class="truncate pr-3 underline underline-offset-4">${p.linkLabel || p.linkUrl}</span>
               <span>↗</span>
             </a>
           `;
