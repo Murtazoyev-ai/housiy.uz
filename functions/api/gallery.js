@@ -4,16 +4,29 @@ const KV_KEY = 'gallery_links_v1';
 
 const SEED_LINKS = [
   {
-    id: 'link-websites',
-    titleUz: 'Mening Saytlarim',
-    titleEn: 'My Websites',
-    subtitleUz: 'Raqamli Loyihalar & Portfel',
-    subtitleEn: 'Digital Projects & Portfolio',
-    mediumUz: 'Interaktiv Installyatsiya · 2026',
-    mediumEn: 'Interactive Installation · 2026',
-    url: 'https://housiy.uz',
+    id: 'link-rapoo',
+    titleUz: 'Rapoo.uz',
+    titleEn: 'Rapoo.uz',
+    subtitleUz: 'Rapoo brendi aksessuarlari, sichqoncha va klaviaturalar rasmiy do‘koni',
+    subtitleEn: 'Official Rapoo peripherals, mice & keyboards store in Uzbekistan',
+    mediumUz: 'Mening Saytim · E-Commerce',
+    mediumEn: 'My Website · E-Commerce',
+    url: 'https://rapoo.uz',
     actionType: 'external',
     accent: 'emerald',
+    imageUrl: ''
+  },
+  {
+    id: 'link-ankicard',
+    titleUz: 'Ankicard.uz',
+    titleEn: 'Ankicard.uz',
+    subtitleUz: 'Interaktiv kartochkalar va tezkor eslab qolish (spaced repetition) platformasi',
+    subtitleEn: 'Interactive flashcards & spaced repetition learning platform',
+    mediumUz: 'Mening Saytim · EdTech',
+    mediumEn: 'My Website · EdTech',
+    url: 'https://ankicard.uz',
+    actionType: 'external',
+    accent: 'rose',
     imageUrl: ''
   },
   {
@@ -33,8 +46,8 @@ const SEED_LINKS = [
     id: 'link-contact',
     titleUz: "Bog'lanish",
     titleEn: 'Contact',
-    subtitleUz: 'Telegram · Instagram · YouTube',
-    subtitleEn: 'Telegram · Instagram · YouTube',
+    subtitleUz: 'Telegram · Instagram · YouTube · Gmail',
+    subtitleEn: 'Telegram · Instagram · YouTube · Gmail',
     mediumUz: 'Aloqa Zali · Ochiq',
     mediumEn: 'Contact Hall · Open',
     url: '#contact',
