@@ -8,11 +8,16 @@ const SEED_POSTS = [
     type: 'text',
     title: 'Xush kelibsiz — Housiy Galereyasi',
     titleEn: 'Welcome — Housiy Gallery',
-    content: 'Yangi minimalist san’at galereyasi va shaxsiy postlar makoniga xush kelibsiz. Bu yerda fikrlar, rasmlar, videolar va foydali havolalar jamlanadi.',
-    contentEn: 'Welcome to the new minimalist art gallery and personal posts space. Thoughts, images, videos, and curated links live here.',
+    content: 'Yangi minimalist san’at galereyasi va shaxsiy hayot arxiviga xush kelibsiz. Bu yerda fikrlar, rasmlar, videolar, audio yozuvlar va foydali havolalar jamlanadi.',
+    contentEn: 'Welcome to the new minimalist art gallery and personal life archive. Thoughts, images, videos, voice notes, and curated links live here.',
     mediaUrl: '',
+    mediaUrls: [],
     linkUrl: '',
     linkLabel: '',
+    tags: ['galereya', 'boshlanish'],
+    year: '2026',
+    pinned: true,
+    draft: false,
     date: '25.12.2026',
     likes: 1
   }
@@ -30,8 +35,49 @@ async function readPosts(env) {
   }
 }
 
-export async function onRequestGet({ env }) {
-  const posts = await readPosts(env);
+function normalizePost(body, existing = null) {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const dateStr = existing?.date || `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}`;
+  const validTypes = ['text', 'image', 'video', 'audio', 'link'];
+  const tags = Array.isArray(body.tags)
+    ? body.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 10)
+    : typeof body.tags === 'string'
+      ? body.tags.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 10)
+      : (existing?.tags || []);
+
+  const mediaUrls = Array.isArray(body.mediaUrls)
+    ? body.mediaUrls.map((u) => String(u).trim()).filter(Boolean).slice(0, 12)
+    : (existing?.mediaUrls || []);
+
+  return {
+    id: existing?.id || Date.now(),
+    type: validTypes.includes(body.type) ? body.type : (existing?.type || 'text'),
+    title: String(body.title ?? existing?.title ?? '').slice(0, 180),
+    titleEn: String(body.titleEn ?? existing?.titleEn ?? body.title ?? '').slice(0, 180),
+    content: String(body.content ?? existing?.content ?? '').slice(0, 8000),
+    contentEn: String(body.contentEn ?? existing?.contentEn ?? body.content ?? '').slice(0, 8000),
+    mediaUrl: String(body.mediaUrl ?? existing?.mediaUrl ?? '').slice(0, 1500000),
+    mediaUrls,
+    linkUrl: String(body.linkUrl ?? existing?.linkUrl ?? '').slice(0, 1000),
+    linkLabel: String(body.linkLabel ?? existing?.linkLabel ?? '').slice(0, 140),
+    tags,
+    year: String(body.year ?? existing?.year ?? now.getFullYear()).slice(0, 10),
+    pinned: Boolean(body.pinned ?? existing?.pinned ?? false),
+    draft: Boolean(body.draft ?? existing?.draft ?? false),
+    date: dateStr,
+    likes: existing?.likes || 0
+  };
+}
+
+export async function onRequestGet({ request, env }) {
+  const url = new URL(request.url);
+  const includeDrafts = url.searchParams.get('includeDrafts') === '1' && (await verifyToken(request, env));
+  let posts = await readPosts(env);
+  if (!includeDrafts) {
+    posts = posts.filter((p) => !p.draft);
+  }
+  posts.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.id - a.id);
   return json({ posts });
 }
 
@@ -46,27 +92,32 @@ export async function onRequestPost({ request, env }) {
   try {
     const body = await request.json();
     const posts = await readPosts(env);
-    const now = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
-    const dateStr = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}`;
-
-    const newPost = {
-      id: Date.now(),
-      type: ['text', 'image', 'video', 'link'].includes(body.type) ? body.type : 'text',
-      title: String(body.title || '').slice(0, 180),
-      titleEn: String(body.titleEn || body.title || '').slice(0, 180),
-      content: String(body.content || '').slice(0, 4000),
-      contentEn: String(body.contentEn || body.content || '').slice(0, 4000),
-      mediaUrl: String(body.mediaUrl || '').slice(0, 1500000),
-      linkUrl: String(body.linkUrl || '').slice(0, 1000),
-      linkLabel: String(body.linkLabel || '').slice(0, 120),
-      date: dateStr,
-      likes: 0
-    };
-
+    const newPost = normalizePost(body);
     posts.unshift(newPost);
     await env.HOUSIY_KV.put(KV_KEY, JSON.stringify(posts));
     return json({ ok: true, post: newPost }, 201);
+  } catch {
+    return json({ error: 'Invalid payload' }, 400);
+  }
+}
+
+export async function onRequestPut({ request, env }) {
+  if (!(await verifyToken(request, env))) {
+    return json({ error: 'Unauthorized' }, 401);
+  }
+  if (!env.HOUSIY_KV) {
+    return json({ error: 'KV storage not bound' }, 500);
+  }
+
+  try {
+    const body = await request.json();
+    const id = Number(body.id);
+    const posts = await readPosts(env);
+    const idx = posts.findIndex((p) => p.id === id);
+    if (idx === -1) return json({ error: 'Post not found' }, 404);
+    posts[idx] = normalizePost(body, posts[idx]);
+    await env.HOUSIY_KV.put(KV_KEY, JSON.stringify(posts));
+    return json({ ok: true, post: posts[idx] });
   } catch {
     return json({ error: 'Invalid payload' }, 400);
   }
