@@ -1,0 +1,67 @@
+import { json, verifyToken } from '../_lib/auth.js';
+
+const KV_KEY = 'comments_v1';
+
+async function readComments(env) {
+  if (!env.HOUSIY_KV) return [];
+  const raw = await env.HOUSIY_KV.get(KV_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function onRequestGet({ request, env }) {
+  const targetId = new URL(request.url).searchParams.get('targetId');
+  let comments = await readComments(env);
+  if (targetId) {
+    comments = comments.filter((c) => String(c.targetId) === String(targetId));
+  }
+  return json({ comments });
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.HOUSIY_KV) return json({ error: 'KV not bound' }, 500);
+  try {
+    const body = await request.json();
+    if (body.website) {
+      return json({ ok: true });
+    }
+    const author = String(body.author || '').trim().slice(0, 60);
+    const text = String(body.text || '').trim().slice(0, 800);
+    const targetId = String(body.targetId || 'guestbook').slice(0, 40);
+    if (!author || !text) {
+      return json({ error: 'Author and text required' }, 400);
+    }
+
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const date = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}`;
+
+    const comments = await readComments(env);
+    const entry = {
+      id: Date.now(),
+      targetId,
+      author,
+      text,
+      date
+    };
+    comments.unshift(entry);
+    await env.HOUSIY_KV.put(KV_KEY, JSON.stringify(comments.slice(0, 500)));
+    return json({ ok: true, comment: entry }, 201);
+  } catch {
+    return json({ error: 'Invalid payload' }, 400);
+  }
+}
+
+export async function onRequestDelete({ request, env }) {
+  if (!(await verifyToken(request, env))) return json({ error: 'Unauthorized' }, 401);
+  if (!env.HOUSIY_KV) return json({ error: 'KV not bound' }, 500);
+  const id = Number(new URL(request.url).searchParams.get('id'));
+  const comments = await readComments(env);
+  await env.HOUSIY_KV.put(KV_KEY, JSON.stringify(comments.filter((c) => c.id !== id)));
+  return json({ ok: true });
+}
