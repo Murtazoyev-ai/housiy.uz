@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOUSIY — Modern Art Gallery</title>
+  <title>HOUSIY</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -23,45 +23,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      color-scheme: dark;
-    }
-    html:not(.dark) {
-      color-scheme: light;
-    }
-    body {
-      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .gallery-frame {
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .gallery-frame:hover {
-      transform: translateY(-6px);
-    }
-    .artwork-img {
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
-    }
-    .gallery-frame:hover .artwork-img {
-      transform: scale(1.03);
-    }
-    .tab-panel {
-      display: none;
-      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .tab-panel.active {
-      display: block;
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes flashbangPulse {
-      0% { opacity: 0.7; }
-      100% { opacity: 0; }
-    }
-    .flash-overlay {
-      animation: flashbangPulse 0.75s ease-out forwards;
-    }
+    :root { color-scheme: dark; }
+    html:not(.dark) { color-scheme: light; }
+    body { transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .gallery-frame { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    .gallery-frame:hover { transform: translateY(-6px); }
+    .artwork-img { transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+    .gallery-frame:hover .artwork-img { transform: scale(1.03); }
+    .tab-panel { display: none; animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tab-panel.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes flashbangPulse { 0% { opacity: 0.7; } 100% { opacity: 0; } }
+    .flash-overlay { animation: flashbangPulse 0.75s ease-out forwards; }
   </style>
 </head>
 <body class="bg-[#0a0a0c] text-[#f4f4f0] min-h-screen flex flex-col selection:bg-white selection:text-black dark:selection:bg-white dark:selection:text-black">
@@ -77,28 +50,27 @@
   </div>
 
   <!-- Minimalist MoMA Header -->
-  <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#0a0a0c]/85 dark:bg-[#0a0a0c]/85 border-b border-zinc-800/70 transition-colors duration-300" id="mainHeader">
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#0a0a0c]/85 border-b border-zinc-800/70 transition-colors duration-300" id="mainHeader">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
       <button onclick="switchTab('gallery')" class="text-left group">
         <span class="text-2xl sm:text-3xl font-black tracking-[-0.06em] block leading-none">HOUSIY</span>
       </button>
 
       <!-- Navigation -->
-      <nav class="flex items-center gap-1 sm:gap-2 order-3 sm:order-2 w-full sm:w-auto justify-start sm:justify-center border-t sm:border-t-0 border-zinc-800/50 pt-3 sm:pt-0">
-        <button onclick="switchTab('gallery')" id="nav-gallery" class="nav-pill px-4 py-1.5 text-xs sm:text-sm font-medium tracking-wide transition-all rounded-full bg-white text-black" data-i18n="navGallery">Galereya</button>
-        <button onclick="switchTab('posts')" id="nav-posts" class="nav-pill px-4 py-1.5 text-xs sm:text-sm font-medium tracking-wide transition-all rounded-full opacity-60 hover:opacity-100" data-i18n="navPosts">Postlar</button>
-        <button onclick="switchTab('contact')" id="nav-contact" class="nav-pill px-4 py-1.5 text-xs sm:text-sm font-medium tracking-wide transition-all rounded-full opacity-60 hover:opacity-100" data-i18n="navContact">Bog'lanish</button>
+      <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto order-3 lg:order-2 w-full lg:w-auto justify-start lg:justify-center border-t lg:border-t-0 border-zinc-800/50 pt-3 lg:pt-0">
+        <button onclick="switchTab('gallery')" id="nav-gallery" class="nav-pill px-3.5 py-1.5 text-xs sm:text-sm font-medium tracking-wide transition-all rounded-full whitespace-nowrap bg-white text-black" data-i18n="navGallery">Galereya</button>
+        <button onclick="switchTab('posts')" id="nav-posts" class="nav-pill px-3.5 py-1.5 text-xs sm:text-sm font-medium tracking-wide transition-all rounded-full whitespace-nowrap opacity-60 hover:opacity-100" data-i18n="navPosts">Postlar</button>
+        <button onclick="switchTab('timeline')" id="nav-timeline" class="nav-pill px-3.5 py-1.5 text-xs sm:text-sm font-medium tracking-wide transition-all rounded-full whitespace-nowrap opacity-60 hover:opacity-100" data-i18n="navTimeline">Xronologiya</button>
+        <button onclick="switchTab('collection')" id="nav-collection" class="nav-pill px-3.5 py-1.5 text-xs sm:text-sm font-medium tracking-wide transition-all rounded-full whitespace-nowrap opacity-60 hover:opacity-100" data-i18n="navCollection">Kolleksiya</button>
+        <button onclick="switchTab('contact')" id="nav-contact" class="nav-pill px-3.5 py-1.5 text-xs sm:text-sm font-medium tracking-wide transition-all rounded-full whitespace-nowrap opacity-60 hover:opacity-100" data-i18n="navContact">Bog'lanish</button>
       </nav>
 
       <!-- Controls: Theme (Dark / Not Dark) + Language (UZ / EN) -->
-      <div class="flex items-center gap-2 order-2 sm:order-3">
-        <!-- Theme Toggle -->
-        <div class="flex items-center border border-zinc-700/70 rounded-full p-0.5 text-[11px] font-mono" id="themeGroup">
+      <div class="flex items-center gap-2 order-2 lg:order-3">
+        <div class="flex items-center border border-zinc-700/70 rounded-full p-0.5 text-[11px] font-mono">
           <button onclick="setTheme('dark')" id="btn-theme-dark" class="px-2.5 py-1 rounded-full transition-all bg-white text-black font-semibold">Dark</button>
           <button onclick="setTheme('not-dark')" id="btn-theme-light" class="px-2.5 py-1 rounded-full transition-all opacity-65 hover:opacity-100">Not Dark</button>
         </div>
-
-        <!-- Language Toggle (UZ / EN only) -->
         <div class="flex items-center border border-zinc-700/70 rounded-full p-0.5 text-[11px] font-mono">
           <button onclick="setLang('uz')" id="btn-lang-uz" class="px-2.5 py-1 rounded-full transition-all bg-white text-black font-semibold">UZ</button>
           <button onclick="setLang('en')" id="btn-lang-en" class="px-2.5 py-1 rounded-full transition-all opacity-65 hover:opacity-100">EN</button>
@@ -112,7 +84,6 @@
 
     <!-- 1. GALLERY (Main Exhibition) -->
     <section id="tab-gallery" class="tab-panel active">
-      <!-- Exhibition Intro -->
       <div class="max-w-3xl mb-14 sm:mb-20">
         <p class="font-mono text-xs uppercase tracking-[0.28em] opacity-50 mb-3" data-i18n="exhibitionTag">01 / DOIMIY KO'RGAZMA</p>
         <h1 class="font-serif text-4xl sm:text-6xl leading-[1.05] tracking-tight mb-5" data-i18n="heroTitle">
@@ -122,84 +93,142 @@
           Devor bo'ylab mashhur san'at asarlari hamda mening saytlarim, blogim va aloqa sahifalarimga olib boruvchi interaktiv ramkalar joylashgan.
         </p>
       </div>
-
-      <!-- MoMA Asymmetric Exhibition Grid -->
-      <div id="exhibitionGrid" class="grid grid-cols-1 md:grid-cols-12 gap-y-14 md:gap-x-10 items-start">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="exhibitionGrid" class="grid grid-cols-1 md:grid-cols-12 gap-y-14 md:gap-x-10 items-start"></div>
     </section>
 
-    <!-- 2. POSTS SECTION -->
+    <!-- 2. POSTS SECTION (Enhanced Search, Year, Tags, Type, Carousel, Audio, Comments) -->
     <section id="tab-posts" class="tab-panel">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12 border-b border-zinc-800/50 pb-8">
-        <div>
-          <p class="font-mono text-xs uppercase tracking-[0.28em] opacity-50 mb-2" data-i18n="postsTag">02 / JURNAL VA QAYDLAR</p>
-          <h2 class="font-serif text-4xl sm:text-5xl tracking-tight" data-i18n="postsTitle">Postlar</h2>
+      <div class="flex flex-col gap-6 mb-10 border-b border-zinc-800/50 pb-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.28em] opacity-50 mb-2" data-i18n="postsTag">02 / JURNAL VA HAYOT ARXIVI</p>
+            <h2 class="font-serif text-4xl sm:text-5xl tracking-tight" data-i18n="postsTitle">Postlar</h2>
+          </div>
+
+          <!-- Search + Year Select -->
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="postSearchInput" type="search" oninput="state.postSearch=this.value;renderPosts()"
+                   placeholder="Qidiruv / Search..."
+                   class="bg-transparent border border-zinc-700/60 px-3.5 py-1.5 text-xs font-mono focus:outline-none focus:border-current w-48 sm:w-56" />
+            <select id="postYearSelect" onchange="state.postYear=this.value;renderPosts()"
+                    class="bg-transparent border border-zinc-700/60 px-3 py-1.5 text-xs font-mono focus:outline-none">
+              <option value="all" class="bg-zinc-900">Barcha yillar</option>
+            </select>
+          </div>
         </div>
 
-        <!-- Post Type Filter -->
+        <!-- Post Type Filters -->
         <div class="flex flex-wrap gap-2 text-xs font-mono" id="postFilters">
           <button onclick="filterPosts('all')" data-filter="all" class="filter-btn px-3.5 py-1.5 border border-current rounded-full bg-white text-black" data-i18n="filterAll">Barchasi</button>
+          <button onclick="filterPosts('text')" data-filter="text" class="filter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="filterText">Matn</button>
           <button onclick="filterPosts('image')" data-filter="image" class="filter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="filterImage">Rasmlar</button>
           <button onclick="filterPosts('video')" data-filter="video" class="filter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="filterVideo">Videolar</button>
+          <button onclick="filterPosts('audio')" data-filter="audio" class="filter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="filterAudio">Audio</button>
           <button onclick="filterPosts('link')" data-filter="link" class="filter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="filterLink">Havolalar</button>
         </div>
+
+        <!-- Active Tag Filter Bar -->
+        <div id="tagsBar" class="flex flex-wrap items-center gap-2 text-[11px] font-mono"></div>
       </div>
 
-      <div id="postsList" class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="postsList" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
     </section>
 
-    <!-- 3. CONTACT SECTION -->
+    <!-- 3. TIMELINE SECTION -->
+    <section id="tab-timeline" class="tab-panel">
+      <div class="max-w-3xl mb-12 border-b border-zinc-800/50 pb-8">
+        <p class="font-mono text-xs uppercase tracking-[0.28em] opacity-50 mb-2" data-i18n="timelineTag">03 / HAYOT XRONOLOGIYASI</p>
+        <h2 class="font-serif text-4xl sm:text-5xl tracking-tight mb-3" data-i18n="timelineTitle">Xronologiya</h2>
+        <p class="text-sm opacity-65" data-i18n="timelineDesc">Yillar davomidagi muhim bosqichlar, loyihalar va hayotiy voqealar.</p>
+      </div>
+      <div id="timelineList" class="max-w-3xl space-y-8 border-l border-zinc-700/50 pl-6 sm:pl-10 ml-2"></div>
+    </section>
+
+    <!-- 4. COLLECTION SECTION -->
+    <section id="tab-collection" class="tab-panel">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12 border-b border-zinc-800/50 pb-8">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.28em] opacity-50 mb-2" data-i18n="collectionTag">04 / SHAXSIY KOLLEKSIYA</p>
+          <h2 class="font-serif text-4xl sm:text-5xl tracking-tight" data-i18n="collectionTitle">Kolleksiya</h2>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs font-mono" id="collectionFilters">
+          <button onclick="filterCollection('all')" data-ckind="all" class="cfilter-btn px-3.5 py-1.5 border border-current rounded-full bg-white text-black" data-i18n="filterAll">Barchasi</button>
+          <button onclick="filterCollection('book')" data-ckind="book" class="cfilter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="kindBook">Kitoblar</button>
+          <button onclick="filterCollection('film')" data-ckind="film" class="cfilter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="kindFilm">Filmlar</button>
+          <button onclick="filterCollection('music')" data-ckind="music" class="cfilter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="kindMusic">Musiqa</button>
+          <button onclick="filterCollection('quote')" data-ckind="quote" class="cfilter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="kindQuote">Iqtiboslar</button>
+          <button onclick="filterCollection('project')" data-ckind="project" class="cfilter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="kindProject">Loyihalar</button>
+        </div>
+      </div>
+      <div id="collectionGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- 5. CONTACT & GUESTBOOK SECTION -->
     <section id="tab-contact" class="tab-panel">
-      <div class="max-w-2xl mx-auto py-8">
-        <p class="font-mono text-xs uppercase tracking-[0.28em] opacity-50 mb-3" data-i18n="contactTag">03 / ALOQA ZALI</p>
-        <h2 class="font-serif text-4xl sm:text-5xl tracking-tight mb-4" data-i18n="contactTitle">Bog'lanish</h2>
-        <p class="text-sm sm:text-base opacity-65 mb-10" data-i18n="contactDesc">
-          Loyihalar, hamkorlik yoki shunchaki suhbat uchun rasmiy sahifalarim:
-        </p>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 py-4">
+        <div class="lg:col-span-6">
+          <p class="font-mono text-xs uppercase tracking-[0.28em] opacity-50 mb-3" data-i18n="contactTag">05 / ALOQA ZALI</p>
+          <h2 class="font-serif text-4xl sm:text-5xl tracking-tight mb-4" data-i18n="contactTitle">Bog'lanish</h2>
+          <p class="text-sm sm:text-base opacity-65 mb-8" data-i18n="contactDesc">
+            Loyihalar, hamkorlik yoki shunchaki suhbat uchun rasmiy sahifalarim:
+          </p>
 
-        <div class="space-y-4">
-          <a href="https://t.me/housiy" target="_blank" rel="noopener noreferrer"
-             class="group flex items-center justify-between p-6 border border-zinc-800/70 hover:border-current transition-all duration-300">
-            <div>
-              <span class="font-mono text-[11px] uppercase tracking-widest opacity-50 block mb-1">01 · Messaging</span>
-              <span class="text-xl sm:text-2xl font-bold tracking-tight">Telegram</span>
-              <span class="text-xs font-mono opacity-50 ml-2">@housiy</span>
-            </div>
-            <span class="text-2xl group-hover:translate-x-2 transition-transform">→</span>
-          </a>
+          <div class="space-y-4">
+            <a href="https://t.me/housiy" target="_blank" rel="noopener noreferrer"
+               class="group flex items-center justify-between p-5 border border-zinc-800/70 hover:border-current transition-all duration-300">
+              <div>
+                <span class="font-mono text-[11px] uppercase tracking-widest opacity-50 block mb-1">01 · Messaging</span>
+                <span class="text-xl font-bold tracking-tight">Telegram</span>
+                <span class="text-xs font-mono opacity-50 ml-2">@housiy</span>
+              </div>
+              <span class="text-2xl group-hover:translate-x-2 transition-transform">→</span>
+            </a>
 
-          <a href="https://instagram.com/murtazoyev_alisher" target="_blank" rel="noopener noreferrer"
-             class="group flex items-center justify-between p-6 border border-zinc-800/70 hover:border-current transition-all duration-300">
-            <div>
-              <span class="font-mono text-[11px] uppercase tracking-widest opacity-50 block mb-1">02 · Visuals</span>
-              <span class="text-xl sm:text-2xl font-bold tracking-tight">Instagram</span>
-              <span class="text-xs font-mono opacity-50 ml-2">@murtazoyev_alisher</span>
-            </div>
-            <span class="text-2xl group-hover:translate-x-2 transition-transform">→</span>
-          </a>
+            <a href="https://instagram.com/murtazoyev_alisher" target="_blank" rel="noopener noreferrer"
+               class="group flex items-center justify-between p-5 border border-zinc-800/70 hover:border-current transition-all duration-300">
+              <div>
+                <span class="font-mono text-[11px] uppercase tracking-widest opacity-50 block mb-1">02 · Visuals</span>
+                <span class="text-xl font-bold tracking-tight">Instagram</span>
+                <span class="text-xs font-mono opacity-50 ml-2">@murtazoyev_alisher</span>
+              </div>
+              <span class="text-2xl group-hover:translate-x-2 transition-transform">→</span>
+            </a>
 
-          <a href="https://youtube.com/@Murtazoyev_" target="_blank" rel="noopener noreferrer"
-             class="group flex items-center justify-between p-6 border border-zinc-800/70 hover:border-current transition-all duration-300">
-            <div>
-              <span class="font-mono text-[11px] uppercase tracking-widest opacity-50 block mb-1">03 · Video</span>
-              <span class="text-xl sm:text-2xl font-bold tracking-tight">YouTube</span>
-              <span class="text-xs font-mono opacity-50 ml-2">@Murtazoyev_</span>
-            </div>
-            <span class="text-2xl group-hover:translate-x-2 transition-transform">→</span>
-          </a>
+            <a href="https://youtube.com/@Murtazoyev_" target="_blank" rel="noopener noreferrer"
+               class="group flex items-center justify-between p-5 border border-zinc-800/70 hover:border-current transition-all duration-300">
+              <div>
+                <span class="font-mono text-[11px] uppercase tracking-widest opacity-50 block mb-1">03 · Video</span>
+                <span class="text-xl font-bold tracking-tight">YouTube</span>
+                <span class="text-xs font-mono opacity-50 ml-2">@Murtazoyev_</span>
+              </div>
+              <span class="text-2xl group-hover:translate-x-2 transition-transform">→</span>
+            </a>
 
-          <a href="mailto:alishermurtazoyev4@gmail.com"
-             class="group flex items-center justify-between p-6 border border-zinc-800/70 hover:border-current transition-all duration-300">
-            <div>
-              <span class="font-mono text-[11px] uppercase tracking-widest opacity-50 block mb-1">04 · Email</span>
-              <span class="text-xl sm:text-2xl font-bold tracking-tight">Gmail</span>
-              <span class="text-xs font-mono opacity-50 ml-2">alishermurtazoyev4@gmail.com</span>
-            </div>
-            <span class="text-2xl group-hover:translate-x-2 transition-transform">→</span>
-          </a>
+            <a href="mailto:alishermurtazoyev4@gmail.com"
+               class="group flex items-center justify-between p-5 border border-zinc-800/70 hover:border-current transition-all duration-300">
+              <div>
+                <span class="font-mono text-[11px] uppercase tracking-widest opacity-50 block mb-1">04 · Email</span>
+                <span class="text-xl font-bold tracking-tight">Gmail</span>
+                <span class="text-xs font-mono opacity-50 ml-2">alishermurtazoyev4@gmail.com</span>
+              </div>
+              <span class="text-2xl group-hover:translate-x-2 transition-transform">→</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Guestbook -->
+        <div class="lg:col-span-6 border border-zinc-800/60 p-6 sm:p-8">
+          <p class="font-mono text-xs uppercase tracking-[0.28em] opacity-50 mb-2" data-i18n="guestbookTag">MEHMONLAR KITOBI</p>
+          <h3 class="font-serif text-3xl mb-4" data-i18n="guestbookTitle">Izoh qoldiring</h3>
+          <form onsubmit="submitComment(event, 'guestbook')" class="space-y-3 mb-8">
+            <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" />
+            <input id="gb-author" type="text" required placeholder="Ismingiz / Your name"
+                   class="w-full bg-transparent border border-zinc-700/60 px-3.5 py-2 text-sm focus:outline-none focus:border-current" />
+            <textarea id="gb-text" rows="2" required placeholder="Fikringiz / Your message..."
+                      class="w-full bg-transparent border border-zinc-700/60 px-3.5 py-2 text-sm focus:outline-none focus:border-current"></textarea>
+            <button type="submit" class="px-5 py-2 bg-white text-black text-xs font-mono font-semibold hover:opacity-85 transition-opacity" data-i18n="sendBtn">Yuborish →</button>
+          </form>
+          <div id="guestbookList" class="space-y-4 max-h-96 overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
@@ -214,7 +243,7 @@
     </div>
   </div>
 
-  <!-- Minimalist Footer -->
+  <!-- Minimalist Footer (No Admin Link) -->
   <footer class="border-t border-zinc-800/50 py-8 mt-12">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono opacity-55">
       <p>HOUSIY · 2026</p>
@@ -223,30 +252,47 @@
   </footer>
 
   <script>
-    // ---------- I18N (UZ / EN ONLY) ----------
     const I18N = {
       uz: {
-        subtitle: "Zamonaviy San'at Galereyasi",
         navGallery: 'Galereya',
         navPosts: 'Postlar',
+        navTimeline: 'Xronologiya',
+        navCollection: 'Kolleksiya',
         navContact: "Bog'lanish",
         exhibitionTag: "01 / DOIMIY KO'RGAZMA",
         heroTitle: "Klassik durdonalar va raqamli makon chorrahasi.",
         heroDesc: "Devor bo'ylab mashhur san'at asarlari hamda mening saytlarim, blogim va aloqa sahifalarimga olib boruvchi interaktiv ramkalar joylashgan.",
-        postsTag: '02 / JURNAL VA QAYDLAR',
+        postsTag: '02 / JURNAL VA HAYOT ARXIVI',
         postsTitle: 'Postlar',
         filterAll: 'Barchasi',
+        filterText: 'Matn',
         filterImage: 'Rasmlar',
         filterVideo: 'Videolar',
+        filterAudio: 'Audio',
         filterLink: 'Havolalar',
-        contactTag: '03 / ALOQA ZALI',
+        timelineTag: '03 / HAYOT XRONOLOGIYASI',
+        timelineTitle: 'Xronologiya',
+        timelineDesc: 'Yillar davomidagi muhim bosqichlar, loyihalar va hayotiy voqealar.',
+        collectionTag: '04 / SHAXSIY KOLLEKSIYA',
+        collectionTitle: 'Kolleksiya',
+        kindBook: 'Kitoblar',
+        kindFilm: 'Filmlar',
+        kindMusic: 'Musiqa',
+        kindQuote: 'Iqtiboslar',
+        kindProject: 'Loyihalar',
+        contactTag: '05 / ALOQA ZALI',
         contactTitle: "Bog'lanish",
         contactDesc: 'Loyihalar, hamkorlik yoki shunchaki suhbat uchun rasmiy sahifalarim:',
+        guestbookTag: 'MEHMONLAR KITOBI',
+        guestbookTitle: 'Izoh qoldiring',
+        sendBtn: 'Yuborish →',
         rights: 'Barcha huquqlar himoyalangan',
         interactiveBadge: 'INTERAKTIV HAVOLA',
-        openLink: "Ochish →",
-        moreInfo: "Surat haqida batafsil (Wikipedia) ↗",
-        emptyPosts: "Hozircha bu toifada postlar yo'q.",
+        openLink: 'Ochish →',
+        moreInfo: 'Surat haqida batafsil (Wikipedia) ↗',
+        emptyPosts: "Bu filtr bo'yicha postlar topilmadi.",
+        commentsLabel: 'Izohlar',
+        pinnedLabel: 'MUHIM',
         jokes: [
           "Flashbang! 💥 Hazil — ko'zoynak shart emas, yorug'lik yoqildi.",
           "Quyosh chiqdi! ☀️ Ko'zlaringizni asrang, lekin oq devor ham chiroyli.",
@@ -254,27 +300,45 @@
         ]
       },
       en: {
-        subtitle: 'Modern Art Gallery',
         navGallery: 'Gallery',
         navPosts: 'Posts',
+        navTimeline: 'Timeline',
+        navCollection: 'Collection',
         navContact: 'Contact',
         exhibitionTag: '01 / PERMANENT EXHIBITION',
         heroTitle: 'Where timeless masterpieces meet digital space.',
         heroDesc: 'Along the gallery wall hang iconic artworks alongside interactive framed pieces leading to my websites, blog, and contact hall.',
-        postsTag: '02 / JOURNAL & NOTES',
+        postsTag: '02 / JOURNAL & LIFE ARCHIVE',
         postsTitle: 'Posts',
         filterAll: 'All',
+        filterText: 'Text',
         filterImage: 'Images',
         filterVideo: 'Videos',
+        filterAudio: 'Audio',
         filterLink: 'Links',
-        contactTag: '03 / CONTACT HALL',
+        timelineTag: '03 / LIFE TIMELINE',
+        timelineTitle: 'Timeline',
+        timelineDesc: 'Milestones, projects, and life chapters across the years.',
+        collectionTag: '04 / PERSONAL COLLECTION',
+        collectionTitle: 'Collection',
+        kindBook: 'Books',
+        kindFilm: 'Films',
+        kindMusic: 'Music',
+        kindQuote: 'Quotes',
+        kindProject: 'Projects',
+        contactTag: '05 / CONTACT HALL',
         contactTitle: 'Contact',
         contactDesc: 'Official channels for projects, collaboration, or just saying hello:',
+        guestbookTag: 'GUESTBOOK',
+        guestbookTitle: 'Leave a note',
+        sendBtn: 'Send →',
         rights: 'All rights reserved',
         interactiveBadge: 'INTERACTIVE LINK',
         openLink: 'Enter →',
         moreInfo: 'About this artwork (Wikipedia) ↗',
-        emptyPosts: 'No posts in this category yet.',
+        emptyPosts: 'No posts match this filter.',
+        commentsLabel: 'Comments',
+        pinnedLabel: 'PINNED',
         jokes: [
           "Flashbang! 💥 Just kidding — welcome to the bright side of the gallery.",
           "Let there be light! ☀️ Put your sunglasses on, the museum lights are at 100%.",
@@ -283,17 +347,11 @@
       }
     };
 
-    // ---------- FAMOUS ARTWORKS ----------
     const FAMOUS_ARTWORKS = [
       {
-        id: 'art-starry',
-        colSpan: 'md:col-span-7',
-        aspect: 'aspect-[4/3]',
-        titleUz: 'Yulduzli tun',
-        titleEn: 'The Starry Night',
-        artist: 'Vincent van Gogh · 1889',
-        mediumUz: 'Tuvalga moybo‘yoq · MoMA kolleksiyasi',
-        mediumEn: 'Oil on canvas · MoMA Collection',
+        id: 'art-starry', colSpan: 'md:col-span-7', aspect: 'aspect-[4/3]',
+        titleUz: 'Yulduzli tun', titleEn: 'The Starry Night', artist: 'Vincent van Gogh · 1889',
+        mediumUz: 'Tuvalga moybo‘yoq · MoMA kolleksiyasi', mediumEn: 'Oil on canvas · MoMA Collection',
         descUz: "Post-impressionizmning eng mashhur durdonasi. Tungi osmondagi girdoblar va sokin qishloq o'rtasidagi keskin harakat.",
         descEn: 'One of the most recognized works in modern culture, capturing swirling night skies over a quiet village.',
         img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg?width=1200',
@@ -301,14 +359,9 @@
         fallbackBg: 'linear-gradient(135deg, #0f172a, #1d4ed8, #facc15)'
       },
       {
-        id: 'art-pearl',
-        colSpan: 'md:col-span-5 md:mt-16',
-        aspect: 'aspect-[3/4]',
-        titleUz: 'Marvarid sirg‘ali qiz',
-        titleEn: 'Girl with a Pearl Earring',
-        artist: 'Johannes Vermeer · 1665',
-        mediumUz: 'Tuvalga moybo‘yoq · Mauritshuis',
-        mediumEn: 'Oil on canvas · Mauritshuis',
+        id: 'art-pearl', colSpan: 'md:col-span-5 md:mt-16', aspect: 'aspect-[3/4]',
+        titleUz: 'Marvarid sirg‘ali qiz', titleEn: 'Girl with a Pearl Earring', artist: 'Johannes Vermeer · 1665',
+        mediumUz: 'Tuvalga moybo‘yoq · Mauritshuis', mediumEn: 'Oil on canvas · Mauritshuis',
         descUz: "Gollandiya oltin davrining sirli portreti. Yorug'lik va nigohning mukammal uyg'unligi.",
         descEn: 'A masterwork of Dutch Golden Age painting, celebrated for its luminous gaze and intimacy.',
         img: 'https://commons.wikimedia.org/wiki/Special:FilePath/1665_Girl_with_a_Pearl_Earring.jpg?width=900',
@@ -316,14 +369,9 @@
         fallbackBg: 'linear-gradient(135deg, #18181b, #0369a1, #eab308)'
       },
       {
-        id: 'art-wave',
-        colSpan: 'md:col-span-6',
-        aspect: 'aspect-[16/10]',
-        titleUz: 'Kanagavadagi ulkan to‘lqin',
-        titleEn: 'The Great Wave off Kanagawa',
-        artist: 'Katsushika Hokusai · 1831',
-        mediumUz: 'Yog‘och o‘ymakorligi (Ukiyo-e)',
-        mediumEn: 'Woodblock print (Ukiyo-e)',
+        id: 'art-wave', colSpan: 'md:col-span-6', aspect: 'aspect-[16/10]',
+        titleUz: 'Kanagavadagi ulkan to‘lqin', titleEn: 'The Great Wave off Kanagawa', artist: 'Katsushika Hokusai · 1831',
+        mediumUz: 'Yog‘och o‘ymakorligi (Ukiyo-e)', mediumEn: 'Woodblock print (Ukiyo-e)',
         descUz: "Tabiat qudrati va Fudzi tog'ining sokinligi o'rtasidagi abadiy muvozanat.",
         descEn: 'An iconic ukiyo-e print contrasting the raw power of the sea with Mount Fuji in the distance.',
         img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tsunami_by_hokusai_19th_century.jpg?width=1200',
@@ -331,14 +379,9 @@
         fallbackBg: 'linear-gradient(135deg, #0c4a6e, #e0f2fe, #1e293b)'
       },
       {
-        id: 'art-kandinsky',
-        colSpan: 'md:col-span-6 md:mt-10',
-        aspect: 'aspect-[4/3]',
-        titleUz: 'Kompozitsiya VIII',
-        titleEn: 'Composition VIII',
-        artist: 'Wassily Kandinsky · 1923',
-        mediumUz: 'Tuvalga moybo‘yoq · Bauhaus davri',
-        mediumEn: 'Oil on canvas · Bauhaus Period',
+        id: 'art-kandinsky', colSpan: 'md:col-span-6 md:mt-10', aspect: 'aspect-[4/3]',
+        titleUz: 'Kompozitsiya VIII', titleEn: 'Composition VIII', artist: 'Wassily Kandinsky · 1923',
+        mediumUz: 'Tuvalga moybo‘yoq · Bauhaus davri', mediumEn: 'Oil on canvas · Bauhaus Period',
         descUz: "Geometrik shakllar va ranglar simfoniyasi — abstrakt san'atning cho'qqisi.",
         descEn: 'A symphony of geometric forms and tension, marking Kandinsky’s Bauhaus mastery.',
         img: 'https://upload.wikimedia.org/wikipedia/commons/4/47/Vassily_Kandinsky%2C_1923_-_Composition_8%2C_huile_sur_toile%2C_140_cm_x_201_cm%2C_Mus%C3%A9e_Guggenheim%2C_New_York.jpg',
@@ -346,14 +389,9 @@
         fallbackBg: 'linear-gradient(135deg, #fef3c7, #dc2626, #1e3a8a)'
       },
       {
-        id: 'art-scream',
-        colSpan: 'md:col-span-5',
-        aspect: 'aspect-[3/4]',
-        titleUz: 'Qichqiriq',
-        titleEn: 'The Scream',
-        artist: 'Edvard Munch · 1893',
-        mediumUz: 'Karton, moybo‘yoq va pastel · Oslo',
-        mediumEn: 'Oil, tempera and pastel · National Gallery of Norway',
+        id: 'art-scream', colSpan: 'md:col-span-5', aspect: 'aspect-[3/4]',
+        titleUz: 'Qichqiriq', titleEn: 'The Scream', artist: 'Edvard Munch · 1893',
+        mediumUz: 'Karton, moybo‘yoq va pastel · Oslo', mediumEn: 'Oil, tempera and pastel · National Gallery of Norway',
         descUz: "Ekspressionizm ramzi — inson ruhiyatidagi xavotir va osmonning olovrang to'lqinlari.",
         descEn: 'An icon of modern expressionism symbolizing existential anxiety against a blood-red sky.',
         img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg?width=900',
@@ -361,14 +399,9 @@
         fallbackBg: 'linear-gradient(135deg, #7c2d12, #ea580c, #1e293b)'
       },
       {
-        id: 'art-son-of-man',
-        colSpan: 'md:col-span-7 md:mt-12',
-        aspect: 'aspect-[4/3]',
-        titleUz: 'Inson o‘g‘li',
-        titleEn: 'The Son of Man',
-        artist: 'René Magritte · 1964',
-        mediumUz: 'Tuvalga moybo‘yoq · Syurrealizm',
-        mediumEn: 'Oil on canvas · Surrealism',
+        id: 'art-son-of-man', colSpan: 'md:col-span-7 md:mt-12', aspect: 'aspect-[4/3]',
+        titleUz: 'Inson o‘g‘li', titleEn: 'The Son of Man', artist: 'René Magritte · 1964',
+        mediumUz: 'Tuvalga moybo‘yoq · Syurrealizm', mediumEn: 'Oil on canvas · Surrealism',
         descUz: "Yashil olma ortida yashiringan sirli nigoh — ko'rinadigan va yashirin dunyo o'rtasidagi ziddiyat.",
         descEn: 'A surrealist self-portrait exploring the tension between what is visible and what is hidden.',
         img: 'https://upload.wikimedia.org/wikipedia/en/e/e5/Magritte_TheSonOfMan.jpg',
@@ -376,14 +409,9 @@
         fallbackBg: 'linear-gradient(135deg, #334155, #16a34a, #0f172a)'
       },
       {
-        id: 'art-black-square',
-        colSpan: 'md:col-span-5',
-        aspect: 'aspect-square',
-        titleUz: 'Qora kvadrat',
-        titleEn: 'Black Square',
-        artist: 'Kazimir Malevich · 1915',
-        mediumUz: 'Tuvalga moybo‘yoq · Suprematizm',
-        mediumEn: 'Oil on linen · Suprematism',
+        id: 'art-black-square', colSpan: 'md:col-span-5', aspect: 'aspect-square',
+        titleUz: 'Qora kvadrat', titleEn: 'Black Square', artist: 'Kazimir Malevich · 1915',
+        mediumUz: 'Tuvalga moybo‘yoq · Suprematizm', mediumEn: 'Oil on linen · Suprematism',
         descUz: "Suprematizmning bosh nuqtasi — shakl va rangdan xoli sof tuyg'u manifesti.",
         descEn: 'The foundational manifesto of Suprematism, stripping painting down to pure geometric essence.',
         img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kazimir_Malevich,_1915,_Black_Suprematic_Square,_oil_on_linen_canvas,_79.5_x_79.5_cm,_Tretyakov_Gallery,_Moscow.jpg?width=900',
@@ -391,14 +419,9 @@
         fallbackBg: 'linear-gradient(135deg, #000000, #18181b, #27272a)'
       },
       {
-        id: 'art-hunters',
-        colSpan: 'md:col-span-7 md:mt-10',
-        aspect: 'aspect-[16/10]',
-        titleUz: 'Qordagi ovchilar',
-        titleEn: 'The Hunters in the Snow',
-        artist: 'Pieter Bruegel the Elder · 1565',
-        mediumUz: 'Yog‘och panelga moybo‘yoq · Vena',
-        mediumEn: 'Oil on wood · Kunsthistorisches Museum',
+        id: 'art-hunters', colSpan: 'md:col-span-7 md:mt-10', aspect: 'aspect-[16/10]',
+        titleUz: 'Qordagi ovchilar', titleEn: 'The Hunters in the Snow', artist: 'Pieter Bruegel the Elder · 1565',
+        mediumUz: 'Yog‘och panelga moybo‘yoq · Vena', mediumEn: 'Oil on wood · Kunsthistorisches Museum',
         descUz: "Shimoliy Uyg'onish davrining qishki manzarasi — sokin qishloq hayoti va muzlagan ko'llar.",
         descEn: 'A Northern Renaissance winter panorama capturing quiet rural life across frozen valleys.',
         img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_(Winter)_-_Google_Art_Project.jpg?width=1200',
@@ -406,14 +429,9 @@
         fallbackBg: 'linear-gradient(135deg, #e2e8f0, #475569, #1e293b)'
       },
       {
-        id: 'art-balloon',
-        colSpan: 'md:col-span-6',
-        aspect: 'aspect-[4/3]',
-        titleUz: 'Shar ushlagan qiz',
-        titleEn: 'Girl with Balloon',
-        artist: 'Banksy · 2002',
-        mediumUz: 'Trafaret graffitisi · London',
-        mediumEn: 'Stencil mural · London',
+        id: 'art-balloon', colSpan: 'md:col-span-6', aspect: 'aspect-[4/3]',
+        titleUz: 'Shar ushlagan qiz', titleEn: 'Girl with Balloon', artist: 'Banksy · 2002',
+        mediumUz: 'Trafaret graffitisi · London', mediumEn: 'Stencil mural · London',
         descUz: "Umid hech qachon so'nmasligi haqidagi zamonaviy ko'cha san'ati ramzi.",
         descEn: 'One of the most iconic contemporary street-art pieces — "There is always hope."',
         img: 'https://upload.wikimedia.org/wikipedia/en/7/77/Girl_with_balloon.jpg',
@@ -422,70 +440,28 @@
       }
     ];
 
-    // ---------- STATE ----------
     let state = {
       lang: localStorage.getItem('housiy_lang') || 'uz',
       theme: localStorage.getItem('housiy_theme') || 'dark',
       tab: 'gallery',
       postFilter: 'all',
+      postSearch: '',
+      postYear: 'all',
+      postTag: 'all',
+      collectionFilter: 'all',
       posts: [],
+      timeline: [],
+      collection: [],
+      comments: [],
+      carouselIdx: {},
       galleryLinks: [
-        {
-          id: 'link-rapoo',
-          titleUz: 'Rapoo.uz',
-          titleEn: 'Rapoo.uz',
-          subtitleUz: 'Rapoo brendi aksessuarlari, sichqoncha va klaviaturalar rasmiy do‘koni',
-          subtitleEn: 'Official Rapoo peripherals, mice & keyboards store in Uzbekistan',
-          mediumUz: 'Mening Saytim · E-Commerce',
-          mediumEn: 'My Website · E-Commerce',
-          url: 'https://rapoo.uz',
-          actionType: 'external',
-          accent: 'emerald',
-          imageUrl: ''
-        },
-        {
-          id: 'link-ankicard',
-          titleUz: 'Ankicard.uz',
-          titleEn: 'Ankicard.uz',
-          subtitleUz: 'Interaktiv kartochkalar va tezkor eslab qolish (spaced repetition) platformasi',
-          subtitleEn: 'Interactive flashcards & spaced repetition learning platform',
-          mediumUz: 'Mening Saytim · EdTech',
-          mediumEn: 'My Website · EdTech',
-          url: 'https://ankicard.uz',
-          actionType: 'external',
-          accent: 'rose',
-          imageUrl: ''
-        },
-        {
-          id: 'link-blog',
-          titleUz: 'Blogim & Postlar',
-          titleEn: 'My Blog & Posts',
-          subtitleUz: 'Fikrlar, Video va Rasmlar',
-          subtitleEn: 'Thoughts, Videos & Visuals',
-          mediumUz: 'Kuratorlik Jurnali · Jonli',
-          mediumEn: 'Curated Journal · Live',
-          url: '#posts',
-          actionType: 'tab-posts',
-          accent: 'amber',
-          imageUrl: ''
-        },
-        {
-          id: 'link-contact',
-          titleUz: "Bog'lanish",
-          titleEn: 'Contact',
-          subtitleUz: 'Telegram · Instagram · YouTube · Gmail',
-          subtitleEn: 'Telegram · Instagram · YouTube · Gmail',
-          mediumUz: 'Aloqa Zali · Ochiq',
-          mediumEn: 'Contact Hall · Open',
-          url: '#contact',
-          actionType: 'tab-contact',
-          accent: 'indigo',
-          imageUrl: ''
-        }
+        { id: 'link-rapoo', titleUz: 'Rapoo.uz', titleEn: 'Rapoo.uz', subtitleUz: 'Rapoo brendi aksessuarlari, sichqoncha va klaviaturalar rasmiy do‘koni', subtitleEn: 'Official Rapoo peripherals, mice & keyboards store in Uzbekistan', mediumUz: 'Mening Saytim · E-Commerce', mediumEn: 'My Website · E-Commerce', url: 'https://rapoo.uz', actionType: 'external', accent: 'emerald', imageUrl: '' },
+        { id: 'link-ankicard', titleUz: 'Ankicard.uz', titleEn: 'Ankicard.uz', subtitleUz: 'Interaktiv kartochkalar va tezkor eslab qolish (spaced repetition) platformasi', subtitleEn: 'Interactive flashcards & spaced repetition learning platform', mediumUz: 'Mening Saytim · EdTech', mediumEn: 'My Website · EdTech', url: 'https://ankicard.uz', actionType: 'external', accent: 'rose', imageUrl: '' },
+        { id: 'link-blog', titleUz: 'Blogim & Postlar', titleEn: 'My Blog & Posts', subtitleUz: 'Fikrlar, Video va Rasmlar', subtitleEn: 'Thoughts, Videos & Visuals', mediumUz: 'Kuratorlik Jurnali · Jonli', mediumEn: 'Curated Journal · Live', url: '#posts', actionType: 'tab-posts', accent: 'amber', imageUrl: '' },
+        { id: 'link-contact', titleUz: "Bog'lanish", titleEn: 'Contact', subtitleUz: 'Telegram · Instagram · YouTube · Gmail', subtitleEn: 'Telegram · Instagram · YouTube · Gmail', mediumUz: 'Aloqa Zali · Ochiq', mediumEn: 'Contact Hall · Open', url: '#contact', actionType: 'tab-contact', accent: 'indigo', imageUrl: '' }
       ]
     };
 
-    // ---------- THEME (DARK / NOT DARK) ----------
     function applyTheme(theme, withJoke = false) {
       state.theme = theme;
       localStorage.setItem('housiy_theme', theme);
@@ -515,10 +491,7 @@
         btnLight.classList.remove('opacity-65');
         btnDark.classList.remove('bg-white', 'text-black', 'font-semibold');
         btnDark.classList.add('opacity-65');
-
-        if (withJoke) {
-          triggerNotDarkJoke();
-        }
+        if (withJoke) triggerNotDarkJoke();
       }
       updateActiveNavStyles();
     }
@@ -534,48 +507,37 @@
       void flash.offsetWidth;
       flash.classList.add('flash-overlay');
       setTimeout(() => flash.classList.add('hidden'), 750);
-
       const jokes = I18N[state.lang].jokes;
-      const joke = jokes[Math.floor(Math.random() * jokes.length)];
+      document.getElementById('jokeText').textContent = jokes[Math.floor(Math.random() * jokes.length)];
       const toast = document.getElementById('jokeToast');
-      document.getElementById('jokeText').textContent = joke;
       toast.classList.remove('translate-y-24', 'opacity-0');
       clearTimeout(window._jokeTimer);
-      window._jokeTimer = setTimeout(() => {
-        toast.classList.add('translate-y-24', 'opacity-0');
-      }, 4200);
+      window._jokeTimer = setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 4200);
     }
 
-    // ---------- LANGUAGE ----------
     function setLang(lang) {
       state.lang = lang;
       localStorage.setItem('housiy_lang', lang);
       document.documentElement.lang = lang;
-
       const btnUz = document.getElementById('btn-lang-uz');
       const btnEn = document.getElementById('btn-lang-en');
       if (lang === 'uz') {
-        btnUz.classList.add('bg-white', 'text-black', 'font-semibold');
-        btnUz.classList.remove('opacity-65');
-        btnEn.classList.remove('bg-white', 'text-black', 'font-semibold');
-        btnEn.classList.add('opacity-65');
+        btnUz.classList.add('bg-white', 'text-black', 'font-semibold'); btnUz.classList.remove('opacity-65');
+        btnEn.classList.remove('bg-white', 'text-black', 'font-semibold'); btnEn.classList.add('opacity-65');
       } else {
-        btnEn.classList.add('bg-white', 'text-black', 'font-semibold');
-        btnEn.classList.remove('opacity-65');
-        btnUz.classList.remove('bg-white', 'text-black', 'font-semibold');
-        btnUz.classList.add('opacity-65');
+        btnEn.classList.add('bg-white', 'text-black', 'font-semibold'); btnEn.classList.remove('opacity-65');
+        btnUz.classList.remove('bg-white', 'text-black', 'font-semibold'); btnUz.classList.add('opacity-65');
       }
-
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.getAttribute('data-i18n');
         if (I18N[lang][key]) el.textContent = I18N[lang][key];
       });
-
       renderExhibition();
       renderPosts();
+      renderTimeline();
+      renderCollection();
     }
 
-    // ---------- NAVIGATION ----------
     function switchTab(tab) {
       state.tab = tab;
       document.querySelectorAll('.tab-panel').forEach((el) => el.classList.remove('active'));
@@ -597,7 +559,6 @@
       }
     }
 
-    // ---------- EXHIBITION RENDER (ARTWORKS + LINK PIECES) ----------
     const ACCENT_GRADIENTS = {
       emerald: 'from-emerald-950 via-teal-900 to-zinc-900',
       amber: 'from-amber-950 via-orange-900 to-zinc-900',
@@ -610,23 +571,14 @@
       const grid = document.getElementById('exhibitionGrid');
       const lang = state.lang;
       const t = I18N[lang];
-
-      // Interleave famous artworks and interactive link-artworks on the museum wall
       const combined = [];
       const links = state.galleryLinks || [];
       let linkIdx = 0;
-
       FAMOUS_ARTWORKS.forEach((art, idx) => {
         combined.push({ kind: 'artwork', data: art });
-        if (linkIdx < links.length) {
-          combined.push({ kind: 'link', data: links[linkIdx], slot: idx });
-          linkIdx++;
-        }
+        if (linkIdx < links.length) { combined.push({ kind: 'link', data: links[linkIdx], slot: idx }); linkIdx++; }
       });
-      while (linkIdx < links.length) {
-        combined.push({ kind: 'link', data: links[linkIdx], slot: linkIdx });
-        linkIdx++;
-      }
+      while (linkIdx < links.length) { combined.push({ kind: 'link', data: links[linkIdx], slot: linkIdx }); linkIdx++; }
 
       grid.innerHTML = combined.map((entry, i) => {
         if (entry.kind === 'artwork') {
@@ -637,9 +589,7 @@
             <article class="${a.colSpan} gallery-frame cursor-pointer group" onclick="openArtworkModal('${a.id}')">
               <div class="p-3 sm:p-4 border border-zinc-700/40 bg-zinc-900/20 dark:bg-zinc-900/40 shadow-xl">
                 <div class="${a.aspect} overflow-hidden bg-zinc-900 relative" style="background:${a.fallbackBg}">
-                  <img src="${a.img}" alt="${title}" loading="lazy"
-                       onerror="this.style.opacity='0'"
-                       class="artwork-img w-full h-full object-cover" />
+                  <img src="${a.img}" alt="${title}" loading="lazy" onerror="this.style.opacity='0'" class="artwork-img w-full h-full object-cover" />
                 </div>
               </div>
               <div class="mt-4 flex items-baseline justify-between gap-4 border-l-2 border-zinc-500/40 pl-3">
@@ -648,14 +598,11 @@
                   <p class="text-xs font-mono opacity-60 mt-0.5">${a.artist}</p>
                   <p class="text-[11px] opacity-45 mt-0.5">${medium}</p>
                   <a href="${a.wiki}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
-                     class="inline-block mt-1.5 text-[11px] font-mono text-blue-600 dark:text-blue-400 underline underline-offset-4 hover:text-blue-500">
-                    ${t.moreInfo}
-                  </a>
+                     class="inline-block mt-1.5 text-[11px] font-mono text-blue-600 dark:text-blue-400 underline underline-offset-4 hover:text-blue-500">${t.moreInfo}</a>
                 </div>
                 <span class="font-mono text-[10px] opacity-40">№ ${String(i + 1).padStart(2, '0')}</span>
               </div>
-            </article>
-          `;
+            </article>`;
         } else {
           const l = entry.data;
           const title = lang === 'uz' ? l.titleUz : l.titleEn;
@@ -663,7 +610,6 @@
           const medium = lang === 'uz' ? l.mediumUz : l.mediumEn;
           const grad = ACCENT_GRADIENTS[l.accent] || ACCENT_GRADIENTS.zinc;
           const colSpan = i % 2 === 0 ? 'md:col-span-5 md:mt-8' : 'md:col-span-7';
-
           return `
             <article class="${colSpan} gallery-frame cursor-pointer group" onclick="handleLinkPiece('${l.id}')">
               <div class="p-3 sm:p-4 border-2 border-current/25 shadow-xl relative">
@@ -686,8 +632,7 @@
                 </div>
                 <span class="font-mono text-xs underline underline-offset-4 opacity-80 group-hover:opacity-100">${t.openLink}</span>
               </div>
-            </article>
-          `;
+            </article>`;
         }
       }).join('');
     }
@@ -695,16 +640,11 @@
     function handleLinkPiece(id) {
       const item = state.galleryLinks.find((x) => x.id === id);
       if (!item) return;
-      if (item.actionType === 'tab-posts') {
-        switchTab('posts');
-      } else if (item.actionType === 'tab-contact') {
-        switchTab('contact');
-      } else if (item.url) {
-        if (item.url.startsWith('#')) {
-          switchTab(item.url.slice(1));
-        } else {
-          window.open(item.url, '_blank', 'noopener,noreferrer');
-        }
+      if (item.actionType === 'tab-posts') switchTab('posts');
+      else if (item.actionType === 'tab-contact') switchTab('contact');
+      else if (item.url) {
+        if (item.url.startsWith('#')) switchTab(item.url.slice(1));
+        else window.open(item.url, '_blank', 'noopener,noreferrer');
       }
     }
 
@@ -715,8 +655,6 @@
       const title = lang === 'uz' ? a.titleUz : a.titleEn;
       const medium = lang === 'uz' ? a.mediumUz : a.mediumEn;
       const desc = lang === 'uz' ? a.descUz : a.descEn;
-      const moreInfo = I18N[lang].moreInfo;
-
       document.getElementById('lightboxBody').innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-7 bg-black flex items-center justify-center overflow-hidden">
@@ -728,26 +666,20 @@
             <p class="font-mono text-xs opacity-70">${a.artist}</p>
             <p class="text-xs opacity-50 border-b border-zinc-800 pb-4">${medium}</p>
             <p class="text-sm leading-relaxed opacity-85">${desc}</p>
-            <a href="${a.wiki}" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-2 text-xs font-mono text-blue-400 underline underline-offset-4 hover:text-blue-300 pt-2">
-              ${moreInfo}
-            </a>
+            <a href="${a.wiki}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-mono text-blue-400 underline underline-offset-4 hover:text-blue-300 pt-2">${I18N[lang].moreInfo}</a>
           </div>
-        </div>
-      `;
+        </div>`;
       const lb = document.getElementById('lightbox');
-      lb.classList.remove('hidden');
-      lb.classList.add('flex');
+      lb.classList.remove('hidden'); lb.classList.add('flex');
     }
 
     function closeLightbox(e) {
       if (e && e.target !== e.currentTarget) return;
       const lb = document.getElementById('lightbox');
-      lb.classList.add('hidden');
-      lb.classList.remove('flex');
+      lb.classList.add('hidden'); lb.classList.remove('flex');
     }
 
-    // ---------- POSTS RENDER ----------
+    // ---------- POSTS (SEARCH, YEAR, TAGS, CAROUSEL, AUDIO, COMMENTS) ----------
     function getYouTubeEmbed(url) {
       if (!url) return null;
       const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
@@ -765,13 +697,60 @@
       renderPosts();
     }
 
+    function setTagFilter(tag) {
+      state.postTag = state.postTag === tag ? 'all' : tag;
+      renderPosts();
+    }
+
+    function populatePostMetaFilters() {
+      const years = [...new Set(state.posts.map((p) => p.year).filter(Boolean))].sort().reverse();
+      const ySel = document.getElementById('postYearSelect');
+      const currentY = state.postYear;
+      ySel.innerHTML = `<option value="all" class="bg-zinc-900">${state.lang === 'uz' ? 'Barcha yillar' : 'All years'}</option>` +
+        years.map((y) => `<option value="${y}" class="bg-zinc-900" ${currentY === y ? 'selected' : ''}>${y}</option>`).join('');
+
+      const tags = [...new Set(state.posts.flatMap((p) => p.tags || []))];
+      const bar = document.getElementById('tagsBar');
+      if (!tags.length) { bar.innerHTML = ''; return; }
+      bar.innerHTML = tags.map((tag) => {
+        const active = state.postTag === tag;
+        return `<button onclick="setTagFilter('${tag}')" class="px-2.5 py-0.5 border ${active ? 'border-current bg-white text-black' : 'border-zinc-700/60 opacity-60 hover:opacity-100'}">#${tag}</button>`;
+      }).join('');
+    }
+
+    function moveCarousel(postId, dir, total) {
+      const cur = state.carouselIdx[postId] || 0;
+      const next = (cur + dir + total) % total;
+      state.carouselIdx[postId] = next;
+      const img = document.getElementById(`carousel-img-${postId}`);
+      const count = document.getElementById(`carousel-count-${postId}`);
+      const post = state.posts.find((p) => p.id === postId);
+      if (img && post?.mediaUrls?.[next]) img.src = post.mediaUrls[next];
+      if (count) count.textContent = `${next + 1} / ${total}`;
+    }
+
+    function toggleComments(postId) {
+      const box = document.getElementById(`comments-box-${postId}`);
+      if (box) box.classList.toggle('hidden');
+    }
+
     function renderPosts() {
+      populatePostMetaFilters();
       const container = document.getElementById('postsList');
       const lang = state.lang;
       const t = I18N[lang];
-      const list = state.postFilter === 'all'
-        ? state.posts
-        : state.posts.filter((p) => p.type === state.postFilter);
+      const q = state.postSearch.trim().toLowerCase();
+
+      const list = state.posts.filter((p) => {
+        if (state.postFilter !== 'all' && p.type !== state.postFilter) return false;
+        if (state.postYear !== 'all' && String(p.year) !== String(state.postYear)) return false;
+        if (state.postTag !== 'all' && !(p.tags || []).includes(state.postTag)) return false;
+        if (q) {
+          const hay = `${p.title} ${p.titleEn} ${p.content} ${p.contentEn} ${(p.tags || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
 
       if (!list.length) {
         container.innerHTML = `<p class="font-mono text-sm opacity-50 col-span-full py-12 text-center">${t.emptyPosts}</p>`;
@@ -783,54 +762,74 @@
         const content = (lang === 'en' && p.contentEn) ? p.contentEn : p.content;
 
         let mediaHtml = '';
-        if (p.type === 'image' && p.mediaUrl) {
-          mediaHtml = `<div class="mb-5 overflow-hidden border border-zinc-700/40 bg-zinc-900">
-            <img src="${p.mediaUrl}" alt="${title || 'Post'}" class="w-full max-h-96 object-cover" loading="lazy" />
-          </div>`;
+        const imgs = (p.mediaUrls && p.mediaUrls.length) ? p.mediaUrls : (p.type === 'image' && p.mediaUrl ? [p.mediaUrl] : []);
+        if (imgs.length > 1) {
+          const idx = state.carouselIdx[p.id] || 0;
+          mediaHtml = `
+            <div class="mb-5 relative border border-zinc-700/40 bg-zinc-900 overflow-hidden">
+              <img id="carousel-img-${p.id}" src="${imgs[idx]}" alt="${title || 'Post'}" class="w-full max-h-96 object-cover" loading="lazy" />
+              <button onclick="moveCarousel(${p.id}, -1, ${imgs.length})" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/70 text-white flex items-center justify-center text-sm hover:bg-black">‹</button>
+              <button onclick="moveCarousel(${p.id}, 1, ${imgs.length})" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/70 text-white flex items-center justify-center text-sm hover:bg-black">›</button>
+              <span id="carousel-count-${p.id}" class="absolute bottom-2 right-2 bg-black/75 text-white font-mono text-[10px] px-2 py-0.5">${idx + 1} / ${imgs.length}</span>
+            </div>`;
+        } else if (imgs.length === 1) {
+          mediaHtml = `<div class="mb-5 overflow-hidden border border-zinc-700/40 bg-zinc-900"><img src="${imgs[0]}" alt="${title || 'Post'}" class="w-full max-h-96 object-cover" loading="lazy" /></div>`;
         } else if (p.type === 'video' && p.mediaUrl) {
           const yt = getYouTubeEmbed(p.mediaUrl);
-          if (yt) {
-            mediaHtml = `<div class="mb-5 aspect-video border border-zinc-700/40 overflow-hidden bg-black">
-              <iframe src="${yt}" class="w-full h-full" allowfullscreen frameborder="0"></iframe>
-            </div>`;
-          } else {
-            mediaHtml = `<div class="mb-5 border border-zinc-700/40 overflow-hidden bg-black">
-              <video src="${p.mediaUrl}" controls class="w-full max-h-96"></video>
-            </div>`;
-          }
+          mediaHtml = yt
+            ? `<div class="mb-5 aspect-video border border-zinc-700/40 overflow-hidden bg-black"><iframe src="${yt}" class="w-full h-full" allowfullscreen frameborder="0"></iframe></div>`
+            : `<div class="mb-5 border border-zinc-700/40 overflow-hidden bg-black"><video src="${p.mediaUrl}" controls class="w-full max-h-96"></video></div>`;
+        } else if (p.type === 'audio' && p.mediaUrl) {
+          mediaHtml = `<div class="mb-5 p-4 border border-zinc-700/50 bg-zinc-900/40"><audio src="${p.mediaUrl}" controls class="w-full"></audio></div>`;
         }
 
-        let linkHtml = '';
-        if (p.linkUrl) {
-          linkHtml = `
-            <a href="${p.linkUrl}" target="_blank" rel="noopener noreferrer"
-               class="mt-4 flex items-center justify-between p-3.5 border border-zinc-700/60 hover:border-blue-500 transition-colors text-xs font-mono text-blue-600 dark:text-blue-400 hover:text-blue-500">
-              <span class="truncate pr-3 underline underline-offset-4">${p.linkLabel || p.linkUrl}</span>
-              <span>↗</span>
-            </a>
-          `;
-        }
+        const linkHtml = p.linkUrl ? `
+          <a href="${p.linkUrl}" target="_blank" rel="noopener noreferrer"
+             class="mt-4 flex items-center justify-between p-3.5 border border-zinc-700/60 hover:border-blue-500 transition-colors text-xs font-mono text-blue-600 dark:text-blue-400 hover:text-blue-500">
+            <span class="truncate pr-3 underline underline-offset-4">${p.linkLabel || p.linkUrl}</span>
+            <span>↗</span>
+          </a>` : '';
+
+        const tagsHtml = (p.tags && p.tags.length)
+          ? `<div class="flex flex-wrap gap-1.5 mt-4">${p.tags.map((tg) => `<button onclick="setTagFilter('${tg}')" class="text-[10px] font-mono opacity-60 hover:opacity-100">#${tg}</button>`).join('')}</div>`
+          : '';
+
+        const postComments = state.comments.filter((c) => String(c.targetId) === String(p.id));
 
         return `
           <article class="border border-zinc-700/40 p-6 flex flex-col justify-between transition-colors hover:border-current/60">
             <div>
-              <div class="flex items-center justify-between text-[11px] font-mono opacity-50 mb-4">
-                <span class="uppercase tracking-widest">${p.type}</span>
+              <div class="flex items-center justify-between text-[11px] font-mono opacity-55 mb-4">
+                <span class="uppercase tracking-widest flex items-center gap-2">
+                  ${p.pinned ? `<span class="px-1.5 py-0.5 bg-white text-black font-semibold text-[9px]">${t.pinnedLabel}</span>` : ''}
+                  ${p.type}
+                </span>
                 <span>${p.date}</span>
               </div>
               ${mediaHtml}
               ${title ? `<h3 class="font-serif text-2xl tracking-tight mb-2">${title}</h3>` : ''}
               ${content ? `<p class="text-sm opacity-80 leading-relaxed whitespace-pre-line">${content}</p>` : ''}
               ${linkHtml}
+              ${tagsHtml}
             </div>
-            <div class="mt-6 pt-4 border-t border-zinc-800/40 flex items-center justify-end">
-              <button onclick="likePost(${p.id})" class="font-mono text-xs opacity-65 hover:opacity-100 transition-opacity flex items-center gap-1.5">
-                <span>♥</span>
-                <span id="likes-${p.id}">${p.likes || 0}</span>
+            <div class="mt-6 pt-4 border-t border-zinc-800/40 flex items-center justify-between">
+              <button onclick="toggleComments(${p.id})" class="font-mono text-xs opacity-60 hover:opacity-100">💬 ${t.commentsLabel} (${postComments.length})</button>
+              <button onclick="likePost(${p.id})" class="font-mono text-xs opacity-65 hover:opacity-100 flex items-center gap-1.5">
+                <span>♥</span><span id="likes-${p.id}">${p.likes || 0}</span>
               </button>
             </div>
-          </article>
-        `;
+            <div id="comments-box-${p.id}" class="hidden mt-4 pt-4 border-t border-zinc-800/40 space-y-3">
+              <div class="space-y-2 max-h-48 overflow-y-auto">
+                ${postComments.map((c) => `<div class="text-xs border-l-2 border-zinc-700 pl-2.5"><span class="font-semibold">${c.author}</span> <span class="opacity-45 font-mono text-[10px]">${c.date}</span><p class="opacity-80 mt-0.5">${c.text}</p></div>`).join('')}
+              </div>
+              <form onsubmit="submitComment(event, '${p.id}')" class="flex gap-2">
+                <input type="text" name="website" class="hidden" tabindex="-1" />
+                <input id="c-author-${p.id}" required placeholder="Ism" class="w-24 bg-transparent border border-zinc-700/60 px-2 py-1 text-xs" />
+                <input id="c-text-${p.id}" required placeholder="Izoh..." class="flex-grow bg-transparent border border-zinc-700/60 px-2 py-1 text-xs" />
+                <button type="submit" class="px-3 py-1 bg-white text-black text-xs font-mono">→</button>
+              </form>
+            </div>
+          </article>`;
       }).join('');
     }
 
@@ -840,52 +839,99 @@
       post.likes = (post.likes || 0) + 1;
       const el = document.getElementById('likes-' + id);
       if (el) el.textContent = post.likes;
-      try {
-        await fetch('/api/posts', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id })
-        });
-      } catch {}
+      try { await fetch('/api/posts', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }); } catch {}
     }
 
-    // ---------- BOOTSTRAP DATA ----------
+    // ---------- TIMELINE ----------
+    function renderTimeline() {
+      const el = document.getElementById('timelineList');
+      const lang = state.lang;
+      if (!state.timeline.length) { el.innerHTML = ''; return; }
+      el.innerHTML = state.timeline.map((item) => `
+        <div class="relative">
+          <span class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-3 h-3 rounded-full bg-current"></span>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="font-mono text-sm font-bold">${item.year}</span>
+            <span class="font-mono text-[10px] uppercase tracking-widest opacity-50">${item.category}</span>
+          </div>
+          <h3 class="font-serif text-2xl sm:text-3xl tracking-tight mb-1">${lang === 'en' && item.titleEn ? item.titleEn : item.titleUz}</h3>
+          <p class="text-sm opacity-75 leading-relaxed">${lang === 'en' && item.descEn ? item.descEn : item.descUz}</p>
+        </div>`).join('');
+    }
+
+    // ---------- COLLECTION ----------
+    function filterCollection(kind) {
+      state.collectionFilter = kind;
+      document.querySelectorAll('.cfilter-btn').forEach((btn) => {
+        const active = btn.dataset.ckind === kind;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-black', active);
+        btn.classList.toggle('opacity-65', !active);
+      });
+      renderCollection();
+    }
+
+    function renderCollection() {
+      const el = document.getElementById('collectionGrid');
+      const lang = state.lang;
+      const items = state.collectionFilter === 'all' ? state.collection : state.collection.filter((c) => c.kind === state.collectionFilter);
+      el.innerHTML = items.map((c) => `
+        <article class="border border-zinc-700/50 p-6 flex flex-col justify-between">
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-widest opacity-50 block mb-3">${c.kind}</span>
+            <h3 class="font-serif text-2xl leading-snug mb-1">${c.title}</h3>
+            <p class="font-mono text-xs opacity-60 mb-3">${c.creator}</p>
+            <p class="text-sm opacity-80 leading-relaxed">${lang === 'en' && c.noteEn ? c.noteEn : c.noteUz}</p>
+          </div>
+          ${c.url ? `<a href="${c.url}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block font-mono text-xs text-blue-600 dark:text-blue-400 underline underline-offset-4">Ochish ↗</a>` : ''}
+        </article>`).join('');
+    }
+
+    // ---------- COMMENTS / GUESTBOOK ----------
+    function renderGuestbook() {
+      const el = document.getElementById('guestbookList');
+      const list = state.comments.filter((c) => c.targetId === 'guestbook');
+      el.innerHTML = list.length
+        ? list.map((c) => `<div class="border-b border-zinc-800/40 pb-3"><div class="flex justify-between text-xs"><span class="font-semibold">${c.author}</span><span class="font-mono opacity-45">${c.date}</span></div><p class="text-sm opacity-80 mt-1">${c.text}</p></div>`).join('')
+        : `<p class="text-xs font-mono opacity-45">Hozircha izohlar yo'q.</p>`;
+    }
+
+    async function submitComment(e, targetId) {
+      e.preventDefault();
+      const authorEl = targetId === 'guestbook' ? document.getElementById('gb-author') : document.getElementById(`c-author-${targetId}`);
+      const textEl = targetId === 'guestbook' ? document.getElementById('gb-text') : document.getElementById(`c-text-${targetId}`);
+      const res = await fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetId, author: authorEl.value, text: textEl.value })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.comment) state.comments.unshift(data.comment);
+        e.target.reset();
+        renderGuestbook();
+        renderPosts();
+      }
+    }
+
     async function loadData() {
       try {
-        const [postsRes, galleryRes] = await Promise.all([
-          fetch('/api/posts'),
-          fetch('/api/gallery')
+        const [pR, gR, tR, cR, cmR] = await Promise.all([
+          fetch('/api/posts'), fetch('/api/gallery'), fetch('/api/timeline'), fetch('/api/collection'), fetch('/api/comments')
         ]);
-        if (postsRes.ok) {
-          const data = await postsRes.json();
-          if (Array.isArray(data.posts)) state.posts = data.posts;
-        }
-        if (galleryRes.ok) {
-          const gData = await galleryRes.json();
-          if (Array.isArray(gData.items) && gData.items.length) {
-            state.galleryLinks = gData.items;
-          }
-        }
-      } catch {
-        // Fallback when previewed without backend
-        if (!state.posts.length) {
-          state.posts = [{
-            id: 1,
-            type: 'text',
-            title: 'Xush kelibsiz — Housiy Galereyasi',
-            titleEn: 'Welcome — Housiy Gallery',
-            content: 'Bu yerda rasmlar, videolar va havolalar ko‘rinishida postlar joylanadi.',
-            contentEn: 'Posts with images, videos, and links appear here.',
-            date: '25.12.2026',
-            likes: 1
-          }];
-        }
-      }
+        if (pR.ok) state.posts = (await pR.json()).posts || [];
+        if (gR.ok) { const g = (await gR.json()).items; if (g?.length) state.galleryLinks = g; }
+        if (tR.ok) state.timeline = (await tR.json()).items || [];
+        if (cR.ok) state.collection = (await cR.json()).items || [];
+        if (cmR.ok) state.comments = (await cmR.json()).comments || [];
+      } catch {}
       renderExhibition();
       renderPosts();
+      renderTimeline();
+      renderCollection();
+      renderGuestbook();
     }
 
-    // Init
     applyTheme(state.theme, false);
     setLang(state.lang);
     loadData();

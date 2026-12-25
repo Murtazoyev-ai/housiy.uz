@@ -5,15 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HOUSIY — Admin Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = { darkMode: 'class' };
-  </script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 </head>
 <body class="bg-[#0a0a0c] text-[#f4f4f0] min-h-screen font-sans">
 
-  <!-- Header -->
-  <header class="border-b border-zinc-800 px-6 py-4 flex items-center justify-between max-w-5xl mx-auto">
+  <header class="border-b border-zinc-800 px-6 py-4 flex items-center justify-between max-w-6xl mx-auto">
     <div class="flex items-center gap-4">
       <a href="/" class="text-xl font-black tracking-tighter">HOUSIY</a>
       <span class="text-xs font-mono opacity-50 uppercase tracking-widest">/ Admin Studio</span>
@@ -24,8 +21,8 @@
     </div>
   </header>
 
-  <!-- Login View -->
-  <main class="max-w-5xl mx-auto px-6 py-12">
+  <main class="max-w-6xl mx-auto px-6 py-10">
+    <!-- Login -->
     <section id="loginView" class="max-w-sm mx-auto mt-16 border border-zinc-800 p-8 bg-zinc-950">
       <p class="font-mono text-[10px] uppercase tracking-[0.25em] opacity-50 mb-2">CURATOR ACCESS</p>
       <h1 class="text-2xl font-bold mb-6">Admin Panelga kirish</h1>
@@ -36,103 +33,143 @@
                  class="w-full bg-zinc-900 border border-zinc-700 px-3.5 py-2.5 text-sm focus:outline-none focus:border-white" />
         </div>
         <p id="loginError" class="text-xs text-red-400 hidden"></p>
-        <button type="submit" class="w-full bg-white text-black font-semibold py-2.5 text-sm hover:bg-zinc-200 transition-colors">
-          Kirish →
-        </button>
+        <button type="submit" class="w-full bg-white text-black font-semibold py-2.5 text-sm hover:bg-zinc-200 transition-colors">Kirish →</button>
       </form>
     </section>
 
-    <!-- Dashboard View -->
-    <section id="dashboardView" class="hidden space-y-12">
+    <!-- Dashboard -->
+    <section id="dashboardView" class="hidden space-y-10">
 
-      <!-- 1. New Post Form -->
+      <!-- 1. Create / Edit Post -->
       <div class="border border-zinc-800 p-6 sm:p-8 bg-zinc-950">
-        <h2 class="text-xl font-bold mb-6">Yangi post qo'shish</h2>
-        <form onsubmit="createPost(event)" class="space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="flex items-center justify-between mb-6">
+          <h2 id="postFormHeading" class="text-xl font-bold">Yangi post qo'shish</h2>
+          <button id="cancelEditBtn" onclick="resetPostForm()" class="hidden text-xs font-mono border border-zinc-700 px-3 py-1">Bekor qilish</button>
+        </div>
+        <form onsubmit="savePost(event)" class="space-y-4">
+          <input type="hidden" id="editPostId" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
-              <label class="block text-xs font-mono opacity-60 mb-1.5">Post turi</label>
-              <select id="postType" onchange="togglePostFields()" class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm">
+              <label class="block text-xs font-mono opacity-60 mb-1">Post turi</label>
+              <select id="postType" onchange="togglePostFields()" class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-sm">
                 <option value="text">Matn / Text</option>
-                <option value="image">Rasm / Image</option>
-                <option value="video">Video (YouTube yoki MP4)</option>
+                <option value="image">Rasm / Karusel</option>
+                <option value="video">Video (R2 / YouTube)</option>
+                <option value="audio">Audio / Ovozli xabar</option>
                 <option value="link">Havola / Link</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-mono opacity-60 mb-1.5">Sarlavha (UZ)</label>
-              <input id="postTitle" type="text" placeholder="Ixtiyoriy sarlavha..."
-                     class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm" />
+              <label class="block text-xs font-mono opacity-60 mb-1">Yil</label>
+              <input id="postYear" type="text" value="2026" class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-mono opacity-60 mb-1">Teglar (vergul bilan)</label>
+              <input id="postTags" type="text" placeholder="hayot, sayohat, fikr" class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-sm" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-mono opacity-60 mb-1.5">Matn (UZ)</label>
-              <textarea id="postContent" rows="3" placeholder="Post matni..."
-                        class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm"></textarea>
-            </div>
-            <div>
-              <label class="block text-xs font-mono opacity-60 mb-1.5">Matn (EN — ixtiyoriy)</label>
-              <textarea id="postContentEn" rows="3" placeholder="English text (optional)..."
-                        class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm"></textarea>
-            </div>
+            <input id="postTitle" type="text" placeholder="Sarlavha (UZ)" class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-sm" />
+            <input id="postTitleEn" type="text" placeholder="Title (EN — optional)" class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-sm" />
           </div>
 
-          <!-- Media URL / Upload -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <textarea id="postContent" rows="3" placeholder="Post matni (UZ)..." class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-sm"></textarea>
+            <textarea id="postContentEn" rows="3" placeholder="English text (optional)..." class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-sm"></textarea>
+          </div>
+
+          <!-- R2 Media Uploader -->
           <div id="mediaField" class="hidden space-y-3 border border-zinc-800 p-4 bg-zinc-900/40">
-            <label class="block text-xs font-mono opacity-60">Rasm yoki Video havolasi (URL)</label>
-            <input id="postMediaUrl" type="text" placeholder="https://... (yoki YouTube link)"
-                   class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-sm" />
-            <div id="imageUploadWrap" class="hidden">
-              <label class="block text-xs font-mono opacity-60 mb-1">Yoki qurilmadan rasm yuklash:</label>
-              <input type="file" accept="image/*" onchange="compressAndFillImage(this)" class="text-xs" />
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <label class="text-xs font-mono opacity-75">Cloudflare R2 ga yuklash (cheksiz rasm, video, audio):</label>
+              <input id="r2FileInput" type="file" multiple onchange="uploadToR2(this)" class="text-xs" />
             </div>
+            <p id="r2UploadStatus" class="text-xs font-mono text-emerald-400"></p>
+            <input id="postMediaUrl" type="text" placeholder="Yoki bitta media URL (YouTube / R2 / MP3 / JPG)" class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-xs font-mono" />
+            <textarea id="postMediaUrls" rows="2" placeholder="Ko'p rasmli karusel uchun har bir URL yangi qatorda (R2 dan yuklanganda avtomatik to'ladi)" class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-xs font-mono"></textarea>
           </div>
 
-          <!-- Link URL -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-mono opacity-60 mb-1.5">Havola URL (ixtiyoriy)</label>
-              <input id="postLinkUrl" type="url" placeholder="https://example.com"
-                     class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-mono opacity-60 mb-1.5">Havola nomi</label>
-              <input id="postLinkLabel" type="text" placeholder="Saytni ochish..."
-                     class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm" />
-            </div>
+            <input id="postLinkUrl" type="url" placeholder="Havola URL (https://...)" class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-sm" />
+            <input id="postLinkLabel" type="text" placeholder="Havola nomi" class="w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-sm" />
           </div>
 
-          <div class="flex items-center justify-between pt-2">
-            <span id="postStatus" class="text-xs font-mono opacity-70"></span>
-            <button type="submit" class="bg-white text-black font-semibold px-6 py-2.5 text-sm hover:bg-zinc-200 transition-colors">
-              + Chop etish
-            </button>
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+            <div class="flex items-center gap-6 text-xs font-mono">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="postPinned" /> Yuqoriga qadash (Pin)</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="postDraft" /> Qoralama (Draft)</label>
+            </div>
+            <div class="flex items-center gap-4">
+              <span id="postStatus" class="text-xs font-mono opacity-70"></span>
+              <button type="submit" class="bg-white text-black font-semibold px-6 py-2 text-sm hover:bg-zinc-200">Saqlash / Chop etish</button>
+            </div>
           </div>
         </form>
       </div>
 
-      <!-- 2. Manage Posts -->
+      <!-- 2. Existing Posts (Edit / Delete) -->
       <div class="border border-zinc-800 p-6 sm:p-8 bg-zinc-950">
-        <h2 class="text-xl font-bold mb-4">Mavjud postlar</h2>
+        <h2 class="text-xl font-bold mb-4">Mavjud postlar (Tahrirlash va O'chirish)</h2>
         <div id="adminPostsList" class="divide-y divide-zinc-800"></div>
       </div>
 
-      <!-- 3. Manage Gallery Link-Artworks -->
+      <!-- 3. Gallery Interactive Frames (with Live Preview) -->
       <div class="border border-zinc-800 p-6 sm:p-8 bg-zinc-950">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-          <div>
-            <h2 class="text-xl font-bold">Asosiy sahifadagi interaktiv ramkalar</h2>
-            <p class="text-xs opacity-60 mt-1">Galereyadagi "Mening saytlarim", "Blogim", "Bog'lanish" kabi havola-asarlarni tahrirlang.</p>
-          </div>
+          <h2 class="text-xl font-bold">Asosiy sahifadagi interaktiv ramkalar</h2>
           <div class="flex gap-2">
             <button onclick="addGalleryLink()" class="border border-zinc-700 px-3 py-1.5 text-xs font-mono hover:border-white">+ Ramka qo'shish</button>
-            <button onclick="saveGalleryLinks()" class="bg-white text-black px-4 py-1.5 text-xs font-semibold hover:bg-zinc-200">Saqlash</button>
+            <button onclick="saveGalleryLinks()" class="bg-white text-black px-4 py-1.5 text-xs font-semibold">Saqlash</button>
           </div>
         </div>
         <div id="galleryLinksEditor" class="space-y-4"></div>
         <p id="gallerySaveStatus" class="text-xs font-mono mt-3 opacity-70"></p>
+      </div>
+
+      <!-- 4. Timeline & Collection & Comments -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Timeline Manager -->
+        <div class="border border-zinc-800 p-6 bg-zinc-950 space-y-4">
+          <h2 class="text-lg font-bold">Hayot Xronologiyasi</h2>
+          <form onsubmit="addTimeline(event)" class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="tlYear" required placeholder="Yil (2026)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+              <input id="tlCat" placeholder="Kategoriya (Karera)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            </div>
+            <input id="tlTitle" required placeholder="Sarlavha (UZ)" class="w-full bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <textarea id="tlDesc" rows="2" placeholder="Qisqa tavsif..." class="w-full bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs"></textarea>
+            <button type="submit" class="bg-white text-black px-4 py-1.5 text-xs font-semibold">+ Xronologiyaga qo'shish</button>
+          </form>
+          <div id="adminTimelineList" class="divide-y divide-zinc-800 text-xs"></div>
+        </div>
+
+        <!-- Collection Manager -->
+        <div class="border border-zinc-800 p-6 bg-zinc-950 space-y-4">
+          <h2 class="text-lg font-bold">Shaxsiy Kolleksiya</h2>
+          <form onsubmit="addCollection(event)" class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <select id="colKind" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs">
+                <option value="book">Kitob</option>
+                <option value="film">Film</option>
+                <option value="music">Musiqa</option>
+                <option value="quote">Iqtibos</option>
+                <option value="project">Loyiha</option>
+              </select>
+              <input id="colCreator" placeholder="Muallif / Yil" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            </div>
+            <input id="colTitle" required placeholder="Nomi yoki Iqtibos" class="w-full bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <input id="colNote" placeholder="Qisqa izoh..." class="w-full bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <button type="submit" class="bg-white text-black px-4 py-1.5 text-xs font-semibold">+ Kolleksiyaga qo'shish</button>
+          </form>
+          <div id="adminCollectionList" class="divide-y divide-zinc-800 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- 5. Comments Moderation -->
+      <div class="border border-zinc-800 p-6 bg-zinc-950">
+        <h2 class="text-lg font-bold mb-4">Izohlar va Mehmonlar kitobi</h2>
+        <div id="adminCommentsList" class="divide-y divide-zinc-800 text-xs"></div>
       </div>
 
     </section>
@@ -142,22 +179,17 @@
     let token = localStorage.getItem('housiy_admin_token') || '';
     let adminPosts = [];
     let galleryLinks = [];
+    let timelineItems = [];
+    let collectionItems = [];
+    let commentsList = [];
 
     async function checkAuth() {
       if (!token) return showLogin();
       try {
-        const res = await fetch('/api/auth', {
-          headers: { Authorization: 'Bearer ' + token }
-        });
+        const res = await fetch('/api/auth', { headers: { Authorization: 'Bearer ' + token } });
         const data = await res.json();
-        if (data.authenticated) {
-          showDashboard();
-        } else {
-          showLogin();
-        }
-      } catch {
-        showLogin();
-      }
+        data.authenticated ? showDashboard() : showLogin();
+      } catch { showLogin(); }
     }
 
     function showLogin() {
@@ -175,128 +207,150 @@
 
     async function login(e) {
       e.preventDefault();
-      const err = document.getElementById('loginError');
-      err.classList.add('hidden');
-      const password = document.getElementById('passwordInput').value;
       const res = await fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password })
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: document.getElementById('passwordInput').value })
       });
       const data = await res.json();
       if (res.ok && data.token) {
-        token = data.token;
-        localStorage.setItem('housiy_admin_token', token);
-        showDashboard();
+        token = data.token; localStorage.setItem('housiy_admin_token', token); showDashboard();
       } else {
-        err.textContent = "Parol noto'g'ri!";
-        err.classList.remove('hidden');
+        const err = document.getElementById('loginError'); err.textContent = "Parol noto'g'ri!"; err.classList.remove('hidden');
       }
     }
 
-    function logout() {
-      token = '';
-      localStorage.removeItem('housiy_admin_token');
-      showLogin();
-    }
+    function logout() { token = ''; localStorage.removeItem('housiy_admin_token'); showLogin(); }
 
     function togglePostFields() {
       const type = document.getElementById('postType').value;
-      const mediaField = document.getElementById('mediaField');
-      const imgWrap = document.getElementById('imageUploadWrap');
-      if (type === 'image' || type === 'video') {
-        mediaField.classList.remove('hidden');
-        imgWrap.classList.toggle('hidden', type !== 'image');
-      } else {
-        mediaField.classList.add('hidden');
-      }
+      document.getElementById('mediaField').classList.toggle('hidden', !['image', 'video', 'audio'].includes(type));
     }
 
-    function compressAndFillImage(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxW = 1200;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          document.getElementById('postMediaUrl').value = canvas.toDataURL('image/jpeg', 0.82);
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+    async function uploadToR2(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const status = document.getElementById('r2UploadStatus');
+      status.textContent = `Yuklanmoqda (${files.length} ta fayl)...`;
+      const uploaded = [];
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await fetch('/api/upload', {
+          method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: fd
+        });
+        if (res.ok) {
+          const d = await res.json();
+          uploaded.push(d.url);
+        }
+      }
+      if (uploaded.length === 1) {
+        document.getElementById('postMediaUrl').value = uploaded[0];
+      } else if (uploaded.length > 1) {
+        const area = document.getElementById('postMediaUrls');
+        area.value = (area.value ? area.value + '\n' : '') + uploaded.join('\n');
+      }
+      status.textContent = `${uploaded.length} ta fayl Cloudflare R2 ga yuklandi!`;
     }
 
     async function loadAdminData() {
-      const [pRes, gRes] = await Promise.all([fetch('/api/posts'), fetch('/api/gallery')]);
-      const pData = await pRes.json();
-      const gData = await gRes.json();
-      adminPosts = pData.posts || [];
-      galleryLinks = gData.items || [];
-      renderAdminPosts();
-      renderGalleryEditor();
+      const [pR, gR, tR, cR, cmR] = await Promise.all([
+        fetch('/api/posts?includeDrafts=1', { headers: { Authorization: 'Bearer ' + token } }),
+        fetch('/api/gallery'), fetch('/api/timeline'), fetch('/api/collection'), fetch('/api/comments')
+      ]);
+      adminPosts = (await pR.json()).posts || [];
+      galleryLinks = (await gR.json()).items || [];
+      timelineItems = (await tR.json()).items || [];
+      collectionItems = (await cR.json()).items || [];
+      commentsList = (await cmR.json()).comments || [];
+      renderAdminPosts(); renderGalleryEditor(); renderAdminTimeline(); renderAdminCollection(); renderAdminComments();
     }
 
-    async function createPost(e) {
+    function editPost(id) {
+      const p = adminPosts.find((x) => x.id === id);
+      if (!p) return;
+      document.getElementById('editPostId').value = p.id;
+      document.getElementById('postFormHeading').textContent = 'Postni tahrirlash #' + p.id;
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      document.getElementById('postType').value = p.type;
+      document.getElementById('postYear').value = p.year || '2026';
+      document.getElementById('postTags').value = (p.tags || []).join(', ');
+      document.getElementById('postTitle').value = p.title || '';
+      document.getElementById('postTitleEn').value = p.titleEn || '';
+      document.getElementById('postContent').value = p.content || '';
+      document.getElementById('postContentEn').value = p.contentEn || '';
+      document.getElementById('postMediaUrl').value = p.mediaUrl || '';
+      document.getElementById('postMediaUrls').value = (p.mediaUrls || []).join('\n');
+      document.getElementById('postLinkUrl').value = p.linkUrl || '';
+      document.getElementById('postLinkLabel').value = p.linkLabel || '';
+      document.getElementById('postPinned').checked = Boolean(p.pinned);
+      document.getElementById('postDraft').checked = Boolean(p.draft);
+      togglePostFields();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetPostForm() {
+      document.getElementById('editPostId').value = '';
+      document.getElementById('postFormHeading').textContent = "Yangi post qo'shish";
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      document.querySelector('form[onsubmit="savePost(event)"]').reset();
+      document.getElementById('r2UploadStatus').textContent = '';
+      togglePostFields();
+    }
+
+    async function savePost(e) {
       e.preventDefault();
       const status = document.getElementById('postStatus');
       status.textContent = 'Saqlanmoqda...';
+      const editId = document.getElementById('editPostId').value;
+      const mediaUrlsRaw = document.getElementById('postMediaUrls').value.split('\n').map((s) => s.trim()).filter(Boolean);
       const payload = {
+        id: editId ? Number(editId) : undefined,
         type: document.getElementById('postType').value,
+        year: document.getElementById('postYear').value,
+        tags: document.getElementById('postTags').value,
         title: document.getElementById('postTitle').value,
+        titleEn: document.getElementById('postTitleEn').value,
         content: document.getElementById('postContent').value,
         contentEn: document.getElementById('postContentEn').value,
         mediaUrl: document.getElementById('postMediaUrl').value,
+        mediaUrls: mediaUrlsRaw,
         linkUrl: document.getElementById('postLinkUrl').value,
-        linkLabel: document.getElementById('postLinkLabel').value
+        linkLabel: document.getElementById('postLinkLabel').value,
+        pinned: document.getElementById('postPinned').checked,
+        draft: document.getElementById('postDraft').checked
       };
       const res = await fetch('/api/posts', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token
-        },
+        method: editId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body: JSON.stringify(payload)
       });
       if (res.ok) {
-        status.textContent = 'Chop etildi!';
-        e.target.reset();
-        togglePostFields();
+        status.textContent = 'Saqlandi!';
+        resetPostForm();
         await loadAdminData();
-      } else {
-        status.textContent = 'Xatolik yuz berdi.';
-      }
+      } else { status.textContent = 'Xatolik!'; }
     }
 
     async function deletePost(id) {
       if (!confirm("Postni o'chirmoqchimisiz?")) return;
-      const res = await fetch('/api/posts?id=' + id, {
-        method: 'DELETE',
-        headers: { Authorization: 'Bearer ' + token }
-      });
-      if (res.ok) await loadAdminData();
+      if ((await fetch('/api/posts?id=' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } })).ok) await loadAdminData();
     }
 
     function renderAdminPosts() {
       const el = document.getElementById('adminPostsList');
-      if (!adminPosts.length) {
-        el.innerHTML = '<p class="text-xs opacity-50 py-4">Postlar yo‘q.</p>';
-        return;
-      }
-      el.innerHTML = adminPosts.map((p) => `
-        <div class="py-4 flex items-center justify-between gap-4">
+      el.innerHTML = adminPosts.length ? adminPosts.map((p) => `
+        <div class="py-3.5 flex items-center justify-between gap-4">
           <div class="min-w-0">
-            <span class="font-mono text-[10px] uppercase opacity-50">${p.type} · ${p.date}</span>
+            <span class="font-mono text-[10px] uppercase opacity-55">
+              ${p.pinned ? '📌 ' : ''}${p.draft ? '[QORALAMA] ' : ''}${p.type} · ${p.date}
+            </span>
             <p class="font-medium truncate">${p.title || p.content || p.linkUrl || 'Post'}</p>
           </div>
-          <button onclick="deletePost(${p.id})" class="text-xs font-mono text-red-400 border border-red-900/50 px-3 py-1 hover:bg-red-950">O'chirish</button>
-        </div>
-      `).join('');
+          <div class="flex gap-2 shrink-0">
+            <button onclick="editPost(${p.id})" class="text-xs font-mono border border-zinc-700 px-2.5 py-1 hover:border-white">Tahrirlash</button>
+            <button onclick="deletePost(${p.id})" class="text-xs font-mono text-red-400 border border-red-900/50 px-2.5 py-1 hover:bg-red-950">O'chirish</button>
+          </div>
+        </div>`).join('') : '<p class="text-xs opacity-50 py-4">Postlar yo‘q.</p>';
     }
 
     const PREVIEW_GRADIENTS = {
@@ -316,7 +370,7 @@
           <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input value="${item.titleUz}" oninput="galleryLinks[${idx}].titleUz=this.value;updatePreview(${idx})" placeholder="Nomi (UZ)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
             <input value="${item.titleEn}" oninput="galleryLinks[${idx}].titleEn=this.value" placeholder="Title (EN)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
-            <input value="${item.url}" onchange="galleryLinks[${idx}].url=this.value" placeholder="URL (#posts, #contact, https://...)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <input value="${item.url}" onchange="galleryLinks[${idx}].url=this.value" placeholder="URL" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
             <input value="${item.subtitleUz}" oninput="galleryLinks[${idx}].subtitleUz=this.value;updatePreview(${idx})" placeholder="Tavsif (UZ)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
             <select onchange="galleryLinks[${idx}].actionType=this.value" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs">
               <option value="external" ${item.actionType === 'external' ? 'selected' : ''}>Tashqi havola (URL)</option>
@@ -325,79 +379,78 @@
             </select>
             <div class="flex items-center justify-between gap-2">
               <select onchange="galleryLinks[${idx}].accent=this.value;updatePreview(${idx})" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs flex-grow">
-                <option value="emerald" ${item.accent === 'emerald' ? 'selected' : ''}>Emerald (Yashil ramka)</option>
-                <option value="amber" ${item.accent === 'amber' ? 'selected' : ''}>Amber (Oltin ramka)</option>
-                <option value="indigo" ${item.accent === 'indigo' ? 'selected' : ''}>Indigo (Ko'k ramka)</option>
-                <option value="rose" ${item.accent === 'rose' ? 'selected' : ''}>Rose (Qizil ramka)</option>
-                <option value="zinc" ${item.accent === 'zinc' ? 'selected' : ''}>Minimal Dark (Qora ramka)</option>
+                <option value="emerald" ${item.accent === 'emerald' ? 'selected' : ''}>Emerald (Yashil)</option>
+                <option value="amber" ${item.accent === 'amber' ? 'selected' : ''}>Amber (Oltin)</option>
+                <option value="indigo" ${item.accent === 'indigo' ? 'selected' : ''}>Indigo (Ko'k)</option>
+                <option value="rose" ${item.accent === 'rose' ? 'selected' : ''}>Rose (Qizil)</option>
+                <option value="zinc" ${item.accent === 'zinc' ? 'selected' : ''}>Minimal Dark</option>
               </select>
-              <button onclick="galleryLinks.splice(${idx},1);renderGalleryEditor()" class="text-xs text-red-400 px-2 hover:text-red-300">✕</button>
+              <button onclick="galleryLinks.splice(${idx},1);renderGalleryEditor()" class="text-xs text-red-400 px-2">✕</button>
             </div>
           </div>
-
-          <!-- Live Frame Preview -->
           <div class="lg:col-span-4">
             <div class="p-2 border border-zinc-700 bg-black/50">
-              <div id="preview-box-${idx}" class="aspect-[16/10] bg-gradient-to-br ${grad} p-4 flex flex-col justify-between text-white transition-all">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-[8px] tracking-widest uppercase px-1.5 py-0.5 border border-white/30">INTERAKTIV HAVOLA</span>
-                  <span class="text-xs">↗</span>
-                </div>
-                <div>
-                  <p id="preview-title-${idx}" class="font-serif text-lg leading-tight truncate">${item.titleUz}</p>
-                  <p id="preview-sub-${idx}" class="text-[10px] text-white/70 truncate mt-0.5">${item.subtitleUz}</p>
-                </div>
+              <div id="preview-box-${idx}" class="aspect-[16/10] bg-gradient-to-br ${grad} p-4 flex flex-col justify-between text-white">
+                <div class="flex items-center justify-between"><span class="font-mono text-[8px] uppercase px-1.5 py-0.5 border border-white/30">INTERAKTIV HAVOLA</span><span class="text-xs">↗</span></div>
+                <div><p id="preview-title-${idx}" class="font-serif text-lg truncate">${item.titleUz}</p><p id="preview-sub-${idx}" class="text-[10px] text-white/70 truncate">${item.subtitleUz}</p></div>
               </div>
             </div>
           </div>
-        </div>
-      `;
+        </div>`;
       }).join('');
     }
 
     function updatePreview(idx) {
-      const item = galleryLinks[idx];
-      if (!item) return;
+      const item = galleryLinks[idx]; if (!item) return;
       const box = document.getElementById(`preview-box-${idx}`);
-      const title = document.getElementById(`preview-title-${idx}`);
-      const sub = document.getElementById(`preview-sub-${idx}`);
-      if (title) title.textContent = item.titleUz || 'Sarlavha';
-      if (sub) sub.textContent = item.subtitleUz || '';
-      if (box) {
-        const grad = PREVIEW_GRADIENTS[item.accent] || PREVIEW_GRADIENTS.zinc;
-        box.className = `aspect-[16/10] bg-gradient-to-br ${grad} p-4 flex flex-col justify-between text-white transition-all`;
-      }
+      document.getElementById(`preview-title-${idx}`).textContent = item.titleUz || 'Sarlavha';
+      document.getElementById(`preview-sub-${idx}`).textContent = item.subtitleUz || '';
+      if (box) box.className = `aspect-[16/10] bg-gradient-to-br ${PREVIEW_GRADIENTS[item.accent] || PREVIEW_GRADIENTS.zinc} p-4 flex flex-col justify-between text-white`;
     }
 
     function addGalleryLink() {
-      galleryLinks.push({
-        id: 'link-' + Date.now(),
-        titleUz: 'Yangi Sayt',
-        titleEn: 'New Site',
-        subtitleUz: 'Qisqa tavsif',
-        subtitleEn: 'Short description',
-        mediumUz: 'Interaktiv Asar',
-        mediumEn: 'Interactive Piece',
-        url: 'https://',
-        actionType: 'external',
-        accent: 'zinc',
-        imageUrl: ''
-      });
+      galleryLinks.push({ id: 'link-' + Date.now(), titleUz: 'Yangi Sayt', titleEn: 'New Site', subtitleUz: 'Qisqa tavsif', subtitleEn: 'Short description', mediumUz: 'Interaktiv Asar', mediumEn: 'Interactive Piece', url: 'https://', actionType: 'external', accent: 'zinc', imageUrl: '' });
       renderGalleryEditor();
     }
 
     async function saveGalleryLinks() {
-      const status = document.getElementById('gallerySaveStatus');
-      status.textContent = 'Saqlanmoqda...';
-      const res = await fetch('/api/gallery', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token
-        },
-        body: JSON.stringify({ items: galleryLinks })
+      const status = document.getElementById('gallerySaveStatus'); status.textContent = 'Saqlanmoqda...';
+      const res = await fetch('/api/gallery', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ items: galleryLinks }) });
+      status.textContent = res.ok ? 'Saqlandi!' : 'Xatolik!';
+    }
+
+    // Timeline & Collection & Comments
+    async function addTimeline(e) {
+      e.preventDefault();
+      await fetch('/api/timeline', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ year: document.getElementById('tlYear').value, category: document.getElementById('tlCat').value, titleUz: document.getElementById('tlTitle').value, descUz: document.getElementById('tlDesc').value })
       });
-      status.textContent = res.ok ? 'Saqlandi!' : 'Xatolik yuz berdi.';
+      e.target.reset(); await loadAdminData();
+    }
+    async function deleteTimeline(id) { await fetch('/api/timeline?id=' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } }); await loadAdminData(); }
+    function renderAdminTimeline() {
+      document.getElementById('adminTimelineList').innerHTML = timelineItems.map((x) => `<div class="py-2 flex justify-between items-center"><span><b>${x.year}</b> · ${x.titleUz}</span><button onclick="deleteTimeline(${x.id})" class="text-red-400">✕</button></div>`).join('');
+    }
+
+    async function addCollection(e) {
+      e.preventDefault();
+      await fetch('/api/collection', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ kind: document.getElementById('colKind').value, creator: document.getElementById('colCreator').value, title: document.getElementById('colTitle').value, noteUz: document.getElementById('colNote').value })
+      });
+      e.target.reset(); await loadAdminData();
+    }
+    async function deleteCollection(id) { await fetch('/api/collection?id=' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } }); await loadAdminData(); }
+    function renderAdminCollection() {
+      document.getElementById('adminCollectionList').innerHTML = collectionItems.map((x) => `<div class="py-2 flex justify-between items-center"><span>[${x.kind}] ${x.title}</span><button onclick="deleteCollection(${x.id})" class="text-red-400">✕</button></div>`).join('');
+    }
+
+    async function deleteComment(id) { await fetch('/api/comments?id=' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } }); await loadAdminData(); }
+    function renderAdminComments() {
+      document.getElementById('adminCommentsList').innerHTML = commentsList.length
+        ? commentsList.map((c) => `<div class="py-2 flex justify-between items-center gap-4"><span><b>${c.author}</b> (${c.targetId}): ${c.text}</span><button onclick="deleteComment(${c.id})" class="text-red-400 shrink-0">O'chirish</button></div>`).join('')
+        : '<p class="opacity-50 py-2">Izohlar yo‘q.</p>';
     }
 
     checkAuth();
