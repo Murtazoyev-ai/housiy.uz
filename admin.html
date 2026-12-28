@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>HOUSIY — Admin Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = { darkMode: 'class' };</script>
@@ -176,7 +177,15 @@
   </main>
 
   <script>
-    let token = localStorage.getItem('housiy_admin_token') || '';
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     let adminPosts = [];
     let galleryLinks = [];
     let timelineItems = [];
@@ -184,9 +193,8 @@
     let commentsList = [];
 
     async function checkAuth() {
-      if (!token) return showLogin();
       try {
-        const res = await fetch('/api/auth', { headers: { Authorization: 'Bearer ' + token } });
+        const res = await fetch('/api/auth', { credentials: 'same-origin' });
         const data = await res.json();
         data.authenticated ? showDashboard() : showLogin();
       } catch { showLogin(); }
@@ -207,19 +215,28 @@
 
     async function login(e) {
       e.preventDefault();
+      const err = document.getElementById('loginError');
+      err.classList.add('hidden');
       const res = await fetch('/api/auth', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: document.getElementById('passwordInput').value })
       });
       const data = await res.json();
-      if (res.ok && data.token) {
-        token = data.token; localStorage.setItem('housiy_admin_token', token); showDashboard();
+      if (res.ok && data.ok) {
+        document.getElementById('passwordInput').value = '';
+        showDashboard();
       } else {
-        const err = document.getElementById('loginError'); err.textContent = "Parol noto'g'ri!"; err.classList.remove('hidden');
+        err.textContent = data.error || "Parol noto'g'ri!";
+        err.classList.remove('hidden');
       }
     }
 
-    function logout() { token = ''; localStorage.removeItem('housiy_admin_token'); showLogin(); }
+    async function logout() {
+      await fetch('/api/auth', { method: 'DELETE', credentials: 'same-origin' });
+      showLogin();
+    }
 
     function togglePostFields() {
       const type = document.getElementById('postType').value;
@@ -236,7 +253,7 @@
         const fd = new FormData();
         fd.append('file', file);
         const res = await fetch('/api/upload', {
-          method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: fd
+          method: 'POST', credentials: 'same-origin', body: fd
         });
         if (res.ok) {
           const d = await res.json();
@@ -254,7 +271,7 @@
 
     async function loadAdminData() {
       const [pR, gR, tR, cR, cmR] = await Promise.all([
-        fetch('/api/posts?includeDrafts=1', { headers: { Authorization: 'Bearer ' + token } }),
+        fetch('/api/posts?includeDrafts=1', { credentials: 'same-origin' }),
         fetch('/api/gallery'), fetch('/api/timeline'), fetch('/api/collection'), fetch('/api/comments')
       ]);
       adminPosts = (await pR.json()).posts || [];
@@ -321,7 +338,8 @@
       };
       const res = await fetch('/api/posts', {
         method: editId ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
       if (res.ok) {
@@ -333,7 +351,7 @@
 
     async function deletePost(id) {
       if (!confirm("Postni o'chirmoqchimisiz?")) return;
-      if ((await fetch('/api/posts?id=' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } })).ok) await loadAdminData();
+      if ((await fetch('/api/posts?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' })).ok) await loadAdminData();
     }
 
     function renderAdminPosts() {
@@ -342,13 +360,13 @@
         <div class="py-3.5 flex items-center justify-between gap-4">
           <div class="min-w-0">
             <span class="font-mono text-[10px] uppercase opacity-55">
-              ${p.pinned ? '📌 ' : ''}${p.draft ? '[QORALAMA] ' : ''}${p.type} · ${p.date}
+              ${p.pinned ? '📌 ' : ''}${p.draft ? '[QORALAMA] ' : ''}${escapeHtml(p.type)} · ${escapeHtml(p.date)}
             </span>
-            <p class="font-medium truncate">${p.title || p.content || p.linkUrl || 'Post'}</p>
+            <p class="font-medium truncate">${escapeHtml(p.title || p.content || p.linkUrl || 'Post')}</p>
           </div>
           <div class="flex gap-2 shrink-0">
-            <button onclick="editPost(${p.id})" class="text-xs font-mono border border-zinc-700 px-2.5 py-1 hover:border-white">Tahrirlash</button>
-            <button onclick="deletePost(${p.id})" class="text-xs font-mono text-red-400 border border-red-900/50 px-2.5 py-1 hover:bg-red-950">O'chirish</button>
+            <button onclick="editPost(${Number(p.id)})" class="text-xs font-mono border border-zinc-700 px-2.5 py-1 hover:border-white">Tahrirlash</button>
+            <button onclick="deletePost(${Number(p.id)})" class="text-xs font-mono text-red-400 border border-red-900/50 px-2.5 py-1 hover:bg-red-950">O'chirish</button>
           </div>
         </div>`).join('') : '<p class="text-xs opacity-50 py-4">Postlar yo‘q.</p>';
     }
@@ -368,10 +386,10 @@
         return `
         <div class="border border-zinc-800 p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 bg-zinc-900/30 items-center">
           <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input value="${item.titleUz}" oninput="galleryLinks[${idx}].titleUz=this.value;updatePreview(${idx})" placeholder="Nomi (UZ)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
-            <input value="${item.titleEn}" oninput="galleryLinks[${idx}].titleEn=this.value" placeholder="Title (EN)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
-            <input value="${item.url}" onchange="galleryLinks[${idx}].url=this.value" placeholder="URL" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
-            <input value="${item.subtitleUz}" oninput="galleryLinks[${idx}].subtitleUz=this.value;updatePreview(${idx})" placeholder="Tavsif (UZ)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <input value="${escapeHtml(item.titleUz)}" oninput="galleryLinks[${idx}].titleUz=this.value;updatePreview(${idx})" placeholder="Nomi (UZ)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <input value="${escapeHtml(item.titleEn)}" oninput="galleryLinks[${idx}].titleEn=this.value" placeholder="Title (EN)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <input value="${escapeHtml(item.url)}" onchange="galleryLinks[${idx}].url=this.value" placeholder="URL" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <input value="${escapeHtml(item.subtitleUz)}" oninput="galleryLinks[${idx}].subtitleUz=this.value;updatePreview(${idx})" placeholder="Tavsif (UZ)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
             <select onchange="galleryLinks[${idx}].actionType=this.value" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs">
               <option value="external" ${item.actionType === 'external' ? 'selected' : ''}>Tashqi havola (URL)</option>
               <option value="tab-posts" ${item.actionType === 'tab-posts' ? 'selected' : ''}>Postlar bo'limi</option>
@@ -392,7 +410,7 @@
             <div class="p-2 border border-zinc-700 bg-black/50">
               <div id="preview-box-${idx}" class="aspect-[16/10] bg-gradient-to-br ${grad} p-4 flex flex-col justify-between text-white">
                 <div class="flex items-center justify-between"><span class="font-mono text-[8px] uppercase px-1.5 py-0.5 border border-white/30">INTERAKTIV HAVOLA</span><span class="text-xs">↗</span></div>
-                <div><p id="preview-title-${idx}" class="font-serif text-lg truncate">${item.titleUz}</p><p id="preview-sub-${idx}" class="text-[10px] text-white/70 truncate">${item.subtitleUz}</p></div>
+                <div><p id="preview-title-${idx}" class="font-serif text-lg truncate">${escapeHtml(item.titleUz)}</p><p id="preview-sub-${idx}" class="text-[10px] text-white/70 truncate">${escapeHtml(item.subtitleUz)}</p></div>
               </div>
             </div>
           </div>
@@ -415,7 +433,7 @@
 
     async function saveGalleryLinks() {
       const status = document.getElementById('gallerySaveStatus'); status.textContent = 'Saqlanmoqda...';
-      const res = await fetch('/api/gallery', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ items: galleryLinks }) });
+      const res = await fetch('/api/gallery', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: galleryLinks }) });
       status.textContent = res.ok ? 'Saqlandi!' : 'Xatolik!';
     }
 
@@ -423,33 +441,33 @@
     async function addTimeline(e) {
       e.preventDefault();
       await fetch('/api/timeline', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ year: document.getElementById('tlYear').value, category: document.getElementById('tlCat').value, titleUz: document.getElementById('tlTitle').value, descUz: document.getElementById('tlDesc').value })
       });
       e.target.reset(); await loadAdminData();
     }
-    async function deleteTimeline(id) { await fetch('/api/timeline?id=' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } }); await loadAdminData(); }
+    async function deleteTimeline(id) { await fetch('/api/timeline?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' }); await loadAdminData(); }
     function renderAdminTimeline() {
-      document.getElementById('adminTimelineList').innerHTML = timelineItems.map((x) => `<div class="py-2 flex justify-between items-center"><span><b>${x.year}</b> · ${x.titleUz}</span><button onclick="deleteTimeline(${x.id})" class="text-red-400">✕</button></div>`).join('');
+      document.getElementById('adminTimelineList').innerHTML = timelineItems.map((x) => `<div class="py-2 flex justify-between items-center"><span><b>${escapeHtml(x.year)}</b> · ${escapeHtml(x.titleUz)}</span><button onclick="deleteTimeline(${Number(x.id)})" class="text-red-400">✕</button></div>`).join('');
     }
 
     async function addCollection(e) {
       e.preventDefault();
       await fetch('/api/collection', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ kind: document.getElementById('colKind').value, creator: document.getElementById('colCreator').value, title: document.getElementById('colTitle').value, noteUz: document.getElementById('colNote').value })
       });
       e.target.reset(); await loadAdminData();
     }
-    async function deleteCollection(id) { await fetch('/api/collection?id=' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } }); await loadAdminData(); }
+    async function deleteCollection(id) { await fetch('/api/collection?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' }); await loadAdminData(); }
     function renderAdminCollection() {
-      document.getElementById('adminCollectionList').innerHTML = collectionItems.map((x) => `<div class="py-2 flex justify-between items-center"><span>[${x.kind}] ${x.title}</span><button onclick="deleteCollection(${x.id})" class="text-red-400">✕</button></div>`).join('');
+      document.getElementById('adminCollectionList').innerHTML = collectionItems.map((x) => `<div class="py-2 flex justify-between items-center"><span>[${escapeHtml(x.kind)}] ${escapeHtml(x.title)}</span><button onclick="deleteCollection(${Number(x.id)})" class="text-red-400">✕</button></div>`).join('');
     }
 
-    async function deleteComment(id) { await fetch('/api/comments?id=' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } }); await loadAdminData(); }
+    async function deleteComment(id) { await fetch('/api/comments?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' }); await loadAdminData(); }
     function renderAdminComments() {
       document.getElementById('adminCommentsList').innerHTML = commentsList.length
-        ? commentsList.map((c) => `<div class="py-2 flex justify-between items-center gap-4"><span><b>${c.author}</b> (${c.targetId}): ${c.text}</span><button onclick="deleteComment(${c.id})" class="text-red-400 shrink-0">O'chirish</button></div>`).join('')
+        ? commentsList.map((c) => `<div class="py-2 flex justify-between items-center gap-4"><span><b>${escapeHtml(c.author)}</b> (${escapeHtml(c.targetId)}): ${escapeHtml(c.text)}</span><button onclick="deleteComment(${Number(c.id)})" class="text-red-400 shrink-0">O'chirish</button></div>`).join('')
         : '<p class="opacity-50 py-2">Izohlar yo‘q.</p>';
     }
 

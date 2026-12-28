@@ -1,4 +1,4 @@
-import { json, verifyToken } from '../_lib/auth.js';
+import { checkRateLimit, json, sanitizeUrl, verifyToken } from '../_lib/auth.js';
 
 const KV_KEY = 'posts_v1';
 
@@ -48,8 +48,19 @@ function normalizePost(body, existing = null) {
       : (existing?.tags || []);
 
   const mediaUrls = Array.isArray(body.mediaUrls)
-    ? body.mediaUrls.map((u) => String(u).trim()).filter(Boolean).slice(0, 12)
+    ? body.mediaUrls
+        .map((u) => sanitizeUrl(u, { allowRelative: true }))
+        .filter(Boolean)
+        .slice(0, 12)
     : (existing?.mediaUrls || []);
+
+  const rawMediaUrl = body.mediaUrl !== undefined
+    ? sanitizeUrl(body.mediaUrl, { allowRelative: true })
+    : (existing?.mediaUrl || '');
+
+  const rawLinkUrl = body.linkUrl !== undefined
+    ? sanitizeUrl(body.linkUrl)
+    : (existing?.linkUrl || '');
 
   return {
     id: existing?.id || Date.now(),
@@ -58,9 +69,9 @@ function normalizePost(body, existing = null) {
     titleEn: String(body.titleEn ?? existing?.titleEn ?? body.title ?? '').slice(0, 180),
     content: String(body.content ?? existing?.content ?? '').slice(0, 8000),
     contentEn: String(body.contentEn ?? existing?.contentEn ?? body.content ?? '').slice(0, 8000),
-    mediaUrl: String(body.mediaUrl ?? existing?.mediaUrl ?? '').slice(0, 1500000),
+    mediaUrl: rawMediaUrl,
     mediaUrls,
-    linkUrl: String(body.linkUrl ?? existing?.linkUrl ?? '').slice(0, 1000),
+    linkUrl: rawLinkUrl,
     linkLabel: String(body.linkLabel ?? existing?.linkLabel ?? '').slice(0, 140),
     tags,
     year: String(body.year ?? existing?.year ?? now.getFullYear()).slice(0, 10),
@@ -126,10 +137,16 @@ export async function onRequestPut({ request, env }) {
 }
 
 export async function onRequestPatch({ request, env }) {
+  if (!checkRateLimit(request, 'posts-patch', 30, 60 * 1000)) {
+    return json({ error: 'Too many requests' }, 429);
+  }
   if (!env.HOUSIY_KV) return json({ error: 'KV storage not bound' }, 500);
   try {
     const body = await request.json();
     const id = Number(body.id);
+    if (!Number.isFinite(id) || id <= 0) {
+      return json({ error: 'Invalid id' }, 400);
+    }
     const action = body.action || 'like';
     if (!['like', 'unlike', 'view'].includes(action)) {
       return json({ error: 'Invalid action' }, 400);

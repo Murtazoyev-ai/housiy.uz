@@ -1,4 +1,4 @@
-import { json, verifyToken } from '../_lib/auth.js';
+import { json, sanitizeUrl, verifyToken } from '../_lib/auth.js';
 
 const KV_KEY = 'gallery_links_v1';
 
@@ -93,12 +93,12 @@ export async function onRequestPut({ request, env }) {
       subtitleEn: String(item.subtitleEn || item.subtitleUz || '').slice(0, 140),
       mediumUz: String(item.mediumUz || 'Interaktiv Asar').slice(0, 100),
       mediumEn: String(item.mediumEn || 'Interactive Piece').slice(0, 100),
-      url: String(item.url || '#posts').slice(0, 500),
+      url: sanitizeUrl(item.url, { allowRelative: true, allowHash: true }) || '#posts',
       actionType: ['external', 'tab-posts', 'tab-contact'].includes(item.actionType)
         ? item.actionType
         : 'external',
-      accent: String(item.accent || 'zinc'),
-      imageUrl: String(item.imageUrl || '').slice(0, 500000)
+      accent: String(item.accent || 'zinc').slice(0, 20),
+      imageUrl: sanitizeUrl(item.imageUrl, { allowRelative: true })
     }));
 
     await env.HOUSIY_KV.put(KV_KEY, JSON.stringify(clean));

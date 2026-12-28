@@ -1,4 +1,4 @@
-import { json, verifyToken } from '../_lib/auth.js';
+import { json, sanitizeUrl, verifyToken } from '../_lib/auth.js';
 
 const KV_KEY = 'collection_v1';
 
@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env }) {
       creator: String(body.creator || '').slice(0, 140),
       noteUz: String(body.noteUz || '').slice(0, 600),
       noteEn: String(body.noteEn || body.noteUz || '').slice(0, 600),
-      url: String(body.url || '').slice(0, 500)
+      url: sanitizeUrl(body.url)
     };
     items.unshift(entry);
     await env.HOUSIY_KV.put(KV_KEY, JSON.stringify(items));

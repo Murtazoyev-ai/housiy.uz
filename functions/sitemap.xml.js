@@ -26,24 +26,28 @@ function toIsoDate(dateStr) {
   return `${m[3]}-${m[2]}-${m[1]}`;
 }
 
+function escapeXml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 export async function onRequestGet({ request, env }) {
   const origin = new URL(request.url).origin;
   const posts = (await readPosts(env)).filter((p) => !p.draft);
   posts.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.id - a.id);
 
   const staticPaths = [
-    { loc: `${origin}/`, priority: '1.0', changefreq: 'weekly' },
-    { loc: `${origin}/#gallery`, priority: '0.9', changefreq: 'weekly' },
-    { loc: `${origin}/#posts`, priority: '0.9', changefreq: 'daily' },
-    { loc: `${origin}/#timeline`, priority: '0.7', changefreq: 'monthly' },
-    { loc: `${origin}/#collection`, priority: '0.7', changefreq: 'monthly' },
-    { loc: `${origin}/#contact`, priority: '0.6', changefreq: 'monthly' }
+    { loc: `${origin}/`, priority: '1.0', changefreq: 'weekly' }
   ];
 
   const staticXml = staticPaths
     .map(
       (item) => `  <url>
-    <loc>${item.loc}</loc>
+    <loc>${escapeXml(item.loc)}</loc>
     <changefreq>${item.changefreq}</changefreq>
     <priority>${item.priority}</priority>
   </url>`
@@ -53,7 +57,7 @@ export async function onRequestGet({ request, env }) {
   const postXml = posts
     .map(
       (p) => `  <url>
-    <loc>${origin}/?post=${encodeURIComponent(p.id)}#posts</loc>
+    <loc>${escapeXml(`${origin}/?post=${encodeURIComponent(p.id)}`)}</loc>
     <lastmod>${toIsoDate(p.date)}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

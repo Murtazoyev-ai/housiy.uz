@@ -153,6 +153,12 @@ async function encodePng(rawScanlines) {
 }
 
 export async function onRequestGet({ request }) {
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  if (cache) {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+  }
+
   const url = new URL(request.url);
   const customTitle = (url.searchParams.get('title') || '').slice(0, 28);
 
@@ -197,10 +203,15 @@ export async function onRequestGet({ request }) {
   drawText(raw, 'HOUSIY.UZ', 118, 495, 2, 5, 244, 244, 240);
 
   const png = await encodePng(raw);
-  return new Response(png, {
+  const response = new Response(png, {
     headers: {
       'Content-Type': 'image/png',
-      'Cache-Control': 'public, max-age=300'
+      'Cache-Control': 'public, max-age=86400',
+      'X-Content-Type-Options': 'nosniff'
     }
   });
+  if (cache) {
+    await cache.put(request, response.clone());
+  }
+  return response;
 }

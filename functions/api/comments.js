@@ -1,4 +1,4 @@
-import { json, verifyToken } from '../_lib/auth.js';
+import { checkRateLimit, json, verifyToken } from '../_lib/auth.js';
 
 const KV_KEY = 'comments_v1';
 
@@ -24,15 +24,20 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!checkRateLimit(request, 'comments', 5, 60 * 1000)) {
+    return json({ error: 'Too many comments. Please wait a minute.' }, 429);
+  }
   if (!env.HOUSIY_KV) return json({ error: 'KV not bound' }, 500);
   try {
     const body = await request.json();
+    // Honeypot anti-spam field
     if (body.website) {
       return json({ ok: true });
     }
     const author = String(body.author || '').trim().slice(0, 60);
     const text = String(body.text || '').trim().slice(0, 800);
-    const targetId = String(body.targetId || 'guestbook').slice(0, 40);
+    const rawTarget = String(body.targetId || 'guestbook').trim().slice(0, 40);
+    const targetId = /^[a-zA-Z0-9_-]+$/.test(rawTarget) ? rawTarget : 'guestbook';
     if (!author || !text) {
       return json({ error: 'Author and text required' }, 400);
     }
