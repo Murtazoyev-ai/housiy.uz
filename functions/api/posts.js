@@ -19,7 +19,8 @@ const SEED_POSTS = [
     pinned: true,
     draft: false,
     date: '25.12.2026',
-    likes: 1
+    likes: 1,
+    views: 0
   }
 ];
 
@@ -66,7 +67,8 @@ function normalizePost(body, existing = null) {
     pinned: Boolean(body.pinned ?? existing?.pinned ?? false),
     draft: Boolean(body.draft ?? existing?.draft ?? false),
     date: dateStr,
-    likes: existing?.likes || 0
+    likes: existing?.likes || 0,
+    views: existing?.views || 0
   };
 }
 
@@ -128,12 +130,25 @@ export async function onRequestPatch({ request, env }) {
   try {
     const body = await request.json();
     const id = Number(body.id);
+    const action = body.action || 'like';
+    if (!['like', 'unlike', 'view'].includes(action)) {
+      return json({ error: 'Invalid action' }, 400);
+    }
+
     const posts = await readPosts(env);
     const idx = posts.findIndex((p) => p.id === id);
     if (idx === -1) return json({ error: 'Not found' }, 404);
-    posts[idx].likes = (posts[idx].likes || 0) + 1;
+
+    if (action === 'unlike') {
+      posts[idx].likes = Math.max(0, (posts[idx].likes || 0) - 1);
+    } else if (action === 'view') {
+      posts[idx].views = (posts[idx].views || 0) + 1;
+    } else {
+      posts[idx].likes = (posts[idx].likes || 0) + 1;
+    }
+
     await env.HOUSIY_KV.put(KV_KEY, JSON.stringify(posts));
-    return json({ ok: true, likes: posts[idx].likes });
+    return json({ ok: true, likes: posts[idx].likes || 0, views: posts[idx].views || 0 });
   } catch {
     return json({ error: 'Invalid payload' }, 400);
   }

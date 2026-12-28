@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HOUSIY</title>
+  <meta name="description" content="HOUSIY — Minimalist MoMA-uslubidagi san'at galereyasi, fikrlar, rasmlar va shaxsiy hayot arxivi." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="HOUSIY" />
+  <meta property="og:title" content="HOUSIY — MoMA Gallery &amp; Life Archive" />
+  <meta property="og:description" content="Klassik durdonalar va raqamli makon chorrahasi. Fikrlar, rasmlar, videolar va shaxsiy hayot arxivi." />
+  <meta property="og:url" content="https://housiy.uz/" />
+  <meta property="og:image" content="https://housiy.uz/api/og" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:type" content="image/png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="HOUSIY — MoMA Gallery &amp; Life Archive" />
+  <meta name="twitter:description" content="Klassik durdonalar va raqamli makon chorrahasi. Fikrlar, rasmlar, videolar va shaxsiy hayot arxivi." />
+  <meta name="twitter:image" content="https://housiy.uz/api/og" />
+  <link rel="alternate" type="application/rss+xml" title="HOUSIY RSS" href="/rss.xml" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -544,6 +559,7 @@
       document.getElementById('tab-' + tab).classList.add('active');
       updateActiveNavStyles();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tab === 'posts') trackVisiblePostViews();
     }
 
     function updateActiveNavStyles() {
@@ -795,9 +811,10 @@
           : '';
 
         const postComments = state.comments.filter((c) => String(c.targetId) === String(p.id));
+        const liked = isPostLiked(p.id);
 
         return `
-          <article class="border border-zinc-700/40 p-6 flex flex-col justify-between transition-colors hover:border-current/60">
+          <article data-post-id="${p.id}" class="border border-zinc-700/40 p-6 flex flex-col justify-between transition-colors hover:border-current/60">
             <div>
               <div class="flex items-center justify-between text-[11px] font-mono opacity-55 mb-4">
                 <span class="uppercase tracking-widest flex items-center gap-2">
@@ -814,9 +831,14 @@
             </div>
             <div class="mt-6 pt-4 border-t border-zinc-800/40 flex items-center justify-between">
               <button onclick="toggleComments(${p.id})" class="font-mono text-xs opacity-60 hover:opacity-100">💬 ${t.commentsLabel} (${postComments.length})</button>
-              <button onclick="likePost(${p.id})" class="font-mono text-xs opacity-65 hover:opacity-100 flex items-center gap-1.5">
-                <span>♥</span><span id="likes-${p.id}">${p.likes || 0}</span>
-              </button>
+              <div class="flex items-center gap-4">
+                <span class="font-mono text-xs opacity-60 flex items-center gap-1" title="Views">
+                  <span>👁</span><span id="views-${p.id}">${p.views || 0}</span>
+                </span>
+                <button id="like-btn-${p.id}" onclick="likePost(${p.id})" class="font-mono text-xs flex items-center gap-1.5 transition-colors ${liked ? 'text-rose-500 opacity-100 font-semibold' : 'opacity-65 hover:opacity-100'}">
+                  <span id="like-icon-${p.id}">${liked ? '♥' : '♡'}</span><span id="likes-${p.id}">${p.likes || 0}</span>
+                </button>
+              </div>
             </div>
             <div id="comments-box-${p.id}" class="hidden mt-4 pt-4 border-t border-zinc-800/40 space-y-3">
               <div class="space-y-2 max-h-48 overflow-y-auto">
@@ -831,15 +853,129 @@
             </div>
           </article>`;
       }).join('');
+      if (state.tab === 'posts') trackVisiblePostViews();
+    }
+
+    function getLikedPosts() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('housiy_liked_posts') || '[]');
+        return Array.isArray(parsed) ? parsed.map(String) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function isPostLiked(id) {
+      return getLikedPosts().includes(String(id));
+    }
+
+    function setPostLiked(id, liked) {
+      const key = String(id);
+      const set = new Set(getLikedPosts());
+      if (liked) set.add(key);
+      else set.delete(key);
+      localStorage.setItem('housiy_liked_posts', JSON.stringify([...set]));
     }
 
     async function likePost(id) {
       const post = state.posts.find((p) => p.id === id);
       if (!post) return;
-      post.likes = (post.likes || 0) + 1;
+      const currentlyLiked = isPostLiked(id);
+      const action = currentlyLiked ? 'unlike' : 'like';
+      const nextLiked = !currentlyLiked;
+
+      post.likes = action === 'unlike' ? Math.max(0, (post.likes || 0) - 1) : (post.likes || 0) + 1;
+      setPostLiked(id, nextLiked);
+
       const el = document.getElementById('likes-' + id);
+      const icon = document.getElementById('like-icon-' + id);
+      const btn = document.getElementById('like-btn-' + id);
       if (el) el.textContent = post.likes;
-      try { await fetch('/api/posts', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }); } catch {}
+      if (icon) icon.textContent = nextLiked ? '♥' : '♡';
+      if (btn) {
+        btn.classList.toggle('text-rose-500', nextLiked);
+        btn.classList.toggle('opacity-100', nextLiked);
+        btn.classList.toggle('font-semibold', nextLiked);
+        btn.classList.toggle('opacity-65', !nextLiked);
+      }
+
+      try {
+        const res = await fetch('/api/posts', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, action })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.likes === 'number') {
+            post.likes = data.likes;
+            if (el) el.textContent = data.likes;
+          }
+        }
+      } catch {}
+    }
+
+    function getViewedPosts() {
+      try {
+        const parsed = JSON.parse(sessionStorage.getItem('housiy_viewed_posts') || '[]');
+        return Array.isArray(parsed) ? parsed.map(String) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function recordPostView(id) {
+      const key = String(id);
+      const viewed = new Set(getViewedPosts());
+      if (viewed.has(key)) return;
+      viewed.add(key);
+      sessionStorage.setItem('housiy_viewed_posts', JSON.stringify([...viewed]));
+
+      const post = state.posts.find((p) => String(p.id) === key);
+      if (post) {
+        post.views = (post.views || 0) + 1;
+        const el = document.getElementById('views-' + id);
+        if (el) el.textContent = post.views;
+      }
+
+      try {
+        const res = await fetch('/api/posts', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: Number(id), action: 'view' })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.views === 'number') {
+            if (post) post.views = data.views;
+            const el = document.getElementById('views-' + id);
+            if (el) el.textContent = data.views;
+          }
+        }
+      } catch {}
+    }
+
+    let postViewObserver = null;
+    function trackVisiblePostViews() {
+      if (state.tab !== 'posts') return;
+      const cards = document.querySelectorAll('#postsList article[data-post-id]');
+      if (!cards.length) return;
+      if (!('IntersectionObserver' in window)) {
+        cards.forEach((card) => recordPostView(card.dataset.postId));
+        return;
+      }
+      if (postViewObserver) postViewObserver.disconnect();
+      postViewObserver = new IntersectionObserver((entries) => {
+        if (state.tab !== 'posts') return;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const pid = entry.target.dataset.postId;
+            if (pid) recordPostView(pid);
+            postViewObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.25 });
+      cards.forEach((card) => postViewObserver.observe(card));
     }
 
     // ---------- TIMELINE ----------
@@ -934,7 +1070,14 @@
 
     applyTheme(state.theme, false);
     setLang(state.lang);
+    const initialTab = (window.location.hash || '').slice(1);
+    if (['gallery', 'posts', 'timeline', 'collection', 'contact'].includes(initialTab)) {
+      switchTab(initialTab);
+    }
     loadData();
   </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "99bddc34036b4c7299607fa3bac3d607"}'></script>
+  <!-- End Cloudflare Web Analytics -->
 </body>
 </html>
