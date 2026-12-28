@@ -200,7 +200,7 @@ export async function onRequestGet({ request }) {
   return new Response(png, {
     headers: {
       'Content-Type': 'image/png',
-      'Cache-Control': 'public, max-age=86400'
+      'Cache-Control': 'public, max-age=300'
     }
   });
 }
