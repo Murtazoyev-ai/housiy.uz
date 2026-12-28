@@ -188,7 +188,7 @@ export async function onRequestGet({ request }) {
   // Divider line
   fillRect(raw, 96, 325, 540, 2, 63, 63, 70);
 
-  const subtitle = customTitle || 'MOMA GALLERY & LIFE ARCHIVE';
+  const subtitle = customTitle || 'MURTAZOYEV ALISHER';
   drawText(raw, subtitle, 96, 365, 3, 6, 212, 212, 216);
   drawText(raw, 'ART · THOUGHTS · DIGITAL SPACE', 96, 415, 2, 5, 130, 130, 140);
 
