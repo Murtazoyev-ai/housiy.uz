@@ -64,6 +64,34 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
+export async function onRequestPut({ request, env }) {
+  if (!(await verifyToken(request, env))) return json({ error: 'Unauthorized' }, 401);
+  if (!env.HOUSIY_KV) return json({ error: 'KV not bound' }, 500);
+  try {
+    const body = await request.json();
+    const id = Number(body.id);
+    const items = await readTimeline(env);
+    const idx = items.findIndex((x) => x.id === id);
+    if (idx === -1) return json({ error: 'Timeline item not found' }, 404);
+    const prev = items[idx];
+    const titleUz = body.titleUz !== undefined ? String(body.titleUz).slice(0, 160) : prev.titleUz;
+    const descUz = body.descUz !== undefined ? String(body.descUz).slice(0, 1000) : prev.descUz;
+    items[idx] = {
+      ...prev,
+      year: body.year !== undefined ? String(body.year || '2026').slice(0, 12) : prev.year,
+      titleUz,
+      titleEn: body.titleEn !== undefined ? String(body.titleEn || titleUz).slice(0, 160) : (prev.titleEn === prev.titleUz ? titleUz : prev.titleEn),
+      descUz,
+      descEn: body.descEn !== undefined ? String(body.descEn || descUz).slice(0, 1000) : (prev.descEn === prev.descUz ? descUz : prev.descEn),
+      category: body.category !== undefined ? String(body.category || 'Voqea').slice(0, 60) : prev.category
+    };
+    await env.HOUSIY_KV.put(KV_KEY, JSON.stringify(items));
+    return json({ ok: true, item: items[idx] });
+  } catch {
+    return json({ error: 'Invalid payload' }, 400);
+  }
+}
+
 export async function onRequestDelete({ request, env }) {
   if (!(await verifyToken(request, env))) return json({ error: 'Unauthorized' }, 401);
   if (!env.HOUSIY_KV) return json({ error: 'KV not bound' }, 500);

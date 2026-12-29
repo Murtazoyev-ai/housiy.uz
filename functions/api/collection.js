@@ -73,6 +73,34 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
+export async function onRequestPut({ request, env }) {
+  if (!(await verifyToken(request, env))) return json({ error: 'Unauthorized' }, 401);
+  if (!env.HOUSIY_KV) return json({ error: 'KV not bound' }, 500);
+  try {
+    const body = await request.json();
+    const id = Number(body.id);
+    const items = await readCollection(env);
+    const idx = items.findIndex((x) => x.id === id);
+    if (idx === -1) return json({ error: 'Collection item not found' }, 404);
+    const prev = items[idx];
+    const kind = body.kind !== undefined && ['book', 'film', 'music', 'quote', 'project'].includes(body.kind) ? body.kind : prev.kind;
+    const noteUz = body.noteUz !== undefined ? String(body.noteUz).slice(0, 600) : prev.noteUz;
+    items[idx] = {
+      ...prev,
+      kind,
+      title: body.title !== undefined ? String(body.title).slice(0, 220) : prev.title,
+      creator: body.creator !== undefined ? String(body.creator).slice(0, 140) : prev.creator,
+      noteUz,
+      noteEn: body.noteEn !== undefined ? String(body.noteEn || noteUz).slice(0, 600) : (prev.noteEn === prev.noteUz ? noteUz : prev.noteEn),
+      url: body.url !== undefined ? sanitizeUrl(body.url) : prev.url
+    };
+    await env.HOUSIY_KV.put(KV_KEY, JSON.stringify(items));
+    return json({ ok: true, item: items[idx] });
+  } catch {
+    return json({ error: 'Invalid payload' }, 400);
+  }
+}
+
 export async function onRequestDelete({ request, env }) {
   if (!(await verifyToken(request, env))) return json({ error: 'Unauthorized' }, 401);
   if (!env.HOUSIY_KV) return json({ error: 'KV not bound' }, 500);

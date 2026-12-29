@@ -235,14 +235,15 @@
 
         <!-- Guestbook -->
         <div class="lg:col-span-6 border border-zinc-800/60 p-6 sm:p-8">
-          <p class="font-mono text-xs uppercase tracking-[0.28em] opacity-50 mb-2" data-i18n="guestbookTag">MEHMONLAR KITOBI</p>
-          <h3 class="font-serif text-3xl mb-4" data-i18n="guestbookTitle">Izoh qoldiring</h3>
+          <h3 class="font-serif text-3xl mb-2" data-i18n="guestbookTag">Mehmonlar kitobi</h3>
+          <p class="font-mono text-xs uppercase tracking-[0.2em] opacity-55 mb-5" data-i18n="guestbookTitle">Tashrifingizdan xotira qoldiring</p>
           <form onsubmit="submitComment(event, 'guestbook')" class="space-y-3 mb-8">
             <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" />
             <input id="gb-author" type="text" required placeholder="Ismingiz / Your name"
                    class="w-full bg-transparent border border-zinc-700/60 px-3.5 py-2 text-sm focus:outline-none focus:border-current" />
             <textarea id="gb-text" rows="2" required placeholder="Fikringiz / Your message..."
                       class="w-full bg-transparent border border-zinc-700/60 px-3.5 py-2 text-sm focus:outline-none focus:border-current"></textarea>
+            <p id="gb-status" class="hidden text-xs font-mono text-emerald-400 border border-emerald-800/50 bg-emerald-950/30 px-3.5 py-2.5 leading-relaxed"></p>
             <button type="submit" class="px-5 py-2 bg-white text-black text-xs font-mono font-semibold hover:opacity-85 transition-opacity" data-i18n="sendBtn">Yuborish →</button>
           </form>
           <div id="guestbookList" class="space-y-4 max-h-96 overflow-y-auto pr-1"></div>
@@ -323,8 +324,9 @@
         contactTag: '05 / ALOQA ZALI',
         contactTitle: "Bog'lanish",
         contactDesc: 'Loyihalar, hamkorlik yoki shunchaki suhbat uchun rasmiy sahifalarim:',
-        guestbookTag: 'MEHMONLAR KITOBI',
-        guestbookTitle: 'Izoh qoldiring',
+        guestbookTag: 'Mehmonlar kitobi',
+        guestbookTitle: 'Tashrifingizdan xotira qoldiring',
+        guestbookPendingMsg: "Siz mehmon bo'lish uchun ariza yubordingiz! Arizangiz ko'rib chiqilib tasdiqlangach, mehmonlar kitobida ko'rinadi.",
         sendBtn: 'Yuborish →',
         rights: 'Barcha huquqlar himoyalangan',
         interactiveBadge: 'INTERAKTIV HAVOLA',
@@ -369,8 +371,9 @@
         contactTag: '05 / CONTACT HALL',
         contactTitle: 'Contact',
         contactDesc: 'Official channels for projects, collaboration, or just saying hello:',
-        guestbookTag: 'GUESTBOOK',
-        guestbookTitle: 'Leave a note',
+        guestbookTag: 'Guestbook',
+        guestbookTitle: 'Leave a memory from your visit',
+        guestbookPendingMsg: 'Your guestbook request has been sent! Once reviewed and approved, it will appear here.',
         sendBtn: 'Send →',
         rights: 'All rights reserved',
         interactiveBadge: 'INTERACTIVE LINK',
@@ -1057,19 +1060,121 @@
       renderCollection();
     }
 
+    function getCollectionEmbed(rawUrl) {
+      const clean = safeUrl(rawUrl);
+      if (!clean) return null;
+      try {
+        const u = new URL(clean);
+        const host = u.hostname.replace(/^www\./, '').toLowerCase();
+
+        // YouTube & YouTube Music
+        if (host === 'youtu.be' || host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com') {
+          const listId = u.searchParams.get('list');
+          const vId = host === 'youtu.be'
+            ? u.pathname.slice(1).split('/')[0]
+            : (u.searchParams.get('v') || (u.pathname.match(/\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})/) || [])[1]);
+          if (vId && /^[a-zA-Z0-9_-]{11}$/.test(vId)) {
+            return {
+              platform: host === 'music.youtube.com' ? 'YouTube Music' : 'YouTube',
+              html: `<div class="aspect-video w-full overflow-hidden border border-zinc-800/60 bg-black"><iframe src="https://www.youtube-nocookie.com/embed/${vId}" class="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" frameborder="0"></iframe></div>`
+            };
+          }
+          if (listId && /^[a-zA-Z0-9_-]+$/.test(listId)) {
+            return {
+              platform: host === 'music.youtube.com' ? 'YouTube Music' : 'YouTube',
+              html: `<div class="aspect-video w-full overflow-hidden border border-zinc-800/60 bg-black"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(listId)}" class="w-full h-full" allowfullscreen loading="lazy" frameborder="0"></iframe></div>`
+            };
+          }
+        }
+
+        // Spotify
+        if (host === 'open.spotify.com') {
+          const m = u.pathname.match(/^\/(?:intl-[a-z]+\/)?(track|album|playlist|artist|episode|show)\/([a-zA-Z0-9]+)/);
+          if (m) {
+            const [, type, id] = m;
+            const h = (type === 'track' || type === 'episode') ? 152 : 352;
+            return {
+              platform: 'Spotify',
+              html: `<iframe src="https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0" width="100%" height="${h}" style="border-radius:12px" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" frameborder="0"></iframe>`
+            };
+          }
+        }
+
+        // Apple Music
+        if (host === 'music.apple.com') {
+          const embedSrc = `https://embed.music.apple.com${u.pathname}${u.search}`;
+          const isSingle = u.searchParams.has('i') || /\/song\//.test(u.pathname);
+          const h = isSingle ? 175 : 450;
+          return {
+            platform: 'Apple Music',
+            html: `<iframe src="${escapeHtml(embedSrc)}" height="${h}" style="width:100%;overflow:hidden;border-radius:10px;" allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" loading="lazy" frameborder="0"></iframe>`
+          };
+        }
+
+        // SoundCloud
+        if (host === 'soundcloud.com' || host === 'm.soundcloud.com') {
+          const embedSrc = `https://w.soundcloud.com/player/?url=${encodeURIComponent(clean)}&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true&visual=true`;
+          return {
+            platform: 'SoundCloud',
+            html: `<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" loading="lazy" src="${escapeHtml(embedSrc)}"></iframe>`
+          };
+        }
+
+        // Yandex Music
+        if (host === 'music.yandex.ru' || host === 'music.yandex.com') {
+          const trackM = u.pathname.match(/\/album\/(\d+)\/track\/(\d+)/);
+          if (trackM) {
+            return {
+              platform: 'Yandex Music',
+              html: `<iframe frameborder="0" style="border:none;width:100%;height:180px;" width="100%" height="180" loading="lazy" src="https://music.yandex.ru/iframe/track/${trackM[2]}/${trackM[1]}"></iframe>`
+            };
+          }
+          const albumM = u.pathname.match(/\/album\/(\d+)/);
+          if (albumM) {
+            return {
+              platform: 'Yandex Music',
+              html: `<iframe frameborder="0" style="border:none;width:100%;height:420px;" width="100%" height="420" loading="lazy" src="https://music.yandex.ru/iframe/album/${albumM[1]}"></iframe>`
+            };
+          }
+        }
+
+        // Deezer
+        if (host === 'deezer.com') {
+          const dm = u.pathname.match(/^\/(?:[a-z]{2}\/)?(track|album|playlist|artist)\/(\d+)/);
+          if (dm) {
+            const h = dm[1] === 'track' ? 150 : 300;
+            return {
+              platform: 'Deezer',
+              html: `<iframe title="deezer-widget" src="https://widget.deezer.com/widget/dark/${dm[1]}/${dm[2]}" width="100%" height="${h}" frameborder="0" allowtransparency="true" allow="encrypted-media; clipboard-write" loading="lazy"></iframe>`
+            };
+          }
+        }
+
+        // Bandcamp (link card)
+        if (host.endsWith('.bandcamp.com')) {
+          return { platform: 'Bandcamp', html: '' };
+        }
+      } catch {}
+      return null;
+    }
+
     function renderCollection() {
       const el = document.getElementById('collectionGrid');
       const lang = state.lang;
       const items = state.collectionFilter === 'all' ? state.collection : state.collection.filter((c) => c.kind === state.collectionFilter);
       el.innerHTML = items.map((c) => {
         const cUrl = safeUrl(c.url);
+        const embed = getCollectionEmbed(c.url);
+        const note = lang === 'en' && c.noteEn ? c.noteEn : c.noteUz;
+        const badge = embed?.platform ? `${escapeHtml(c.kind)} · ${escapeHtml(embed.platform)}` : escapeHtml(c.kind);
         return `
         <article class="border border-zinc-700/50 p-6 flex flex-col justify-between">
           <div>
-            <span class="font-mono text-[10px] uppercase tracking-widest opacity-50 block mb-3">${escapeHtml(c.kind)}</span>
-            <h3 class="font-serif text-2xl leading-snug mb-1">${escapeHtml(c.title)}</h3>
-            <p class="font-mono text-xs opacity-60 mb-3">${escapeHtml(c.creator)}</p>
-            <p class="text-sm opacity-80 leading-relaxed">${escapeHtml(lang === 'en' && c.noteEn ? c.noteEn : c.noteUz)}</p>
+            <span class="font-mono text-[10px] uppercase tracking-widest opacity-50 block mb-3">${badge}</span>
+            ${embed?.html ? `<div class="mb-4">${embed.html}</div>` : ''}
+            ${c.title ? `<h3 class="font-serif text-2xl leading-snug mb-1">${escapeHtml(c.title)}</h3>` : ''}
+            ${c.creator ? `<p class="font-mono text-xs opacity-60 mb-3">${escapeHtml(c.creator)}</p>` : ''}
+            ${note ? `<p class="text-sm opacity-80 leading-relaxed">${escapeHtml(note)}</p>` : ''}
           </div>
           ${cUrl ? `<a href="${escapeHtml(cUrl)}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block font-mono text-xs text-blue-600 dark:text-blue-400 underline underline-offset-4">Ochish ↗</a>` : ''}
         </article>`;
@@ -1079,16 +1184,18 @@
     // ---------- COMMENTS / GUESTBOOK ----------
     function renderGuestbook() {
       const el = document.getElementById('guestbookList');
-      const list = state.comments.filter((c) => c.targetId === 'guestbook');
+      const list = state.comments.filter((c) => c.targetId === 'guestbook' && c.approved !== false);
       el.innerHTML = list.length
         ? list.map((c) => `<div class="border-b border-zinc-800/40 pb-3"><div class="flex justify-between text-xs"><span class="font-semibold">${escapeHtml(c.author)}</span><span class="font-mono opacity-45">${escapeHtml(c.date)}</span></div><p class="text-sm opacity-80 mt-1">${escapeHtml(c.text)}</p></div>`).join('')
-        : `<p class="text-xs font-mono opacity-45">Hozircha izohlar yo'q.</p>`;
+        : `<p class="text-xs font-mono opacity-45">${state.lang === 'en' ? 'No entries yet.' : "Hozircha mehmonlar yo'q."}</p>`;
     }
 
     async function submitComment(e, targetId) {
       e.preventDefault();
       const authorEl = targetId === 'guestbook' ? document.getElementById('gb-author') : document.getElementById(`c-author-${targetId}`);
       const textEl = targetId === 'guestbook' ? document.getElementById('gb-text') : document.getElementById(`c-text-${targetId}`);
+      const statusEl = targetId === 'guestbook' ? document.getElementById('gb-status') : null;
+      if (statusEl) statusEl.classList.add('hidden');
       const res = await fetch('/api/comments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1096,10 +1203,17 @@
       });
       if (res.ok) {
         const data = await res.json();
-        if (data.comment) state.comments.unshift(data.comment);
         e.target.reset();
-        renderGuestbook();
-        renderPosts();
+        if (targetId === 'guestbook' || data.pending) {
+          if (statusEl) {
+            statusEl.textContent = I18N[state.lang].guestbookPendingMsg;
+            statusEl.classList.remove('hidden');
+          }
+        } else {
+          if (data.comment) state.comments.unshift(data.comment);
+          renderGuestbook();
+          renderPosts();
+        }
       }
     }
 

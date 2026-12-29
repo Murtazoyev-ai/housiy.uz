@@ -15,8 +15,13 @@ async function readComments(env) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const targetId = new URL(request.url).searchParams.get('targetId');
+  const url = new URL(request.url);
+  const targetId = url.searchParams.get('targetId');
+  const includePending = url.searchParams.get('includePending') === '1' && (await verifyToken(request, env));
   let comments = await readComments(env);
+  if (!includePending) {
+    comments = comments.filter((c) => c.approved !== false);
+  }
   if (targetId) {
     comments = comments.filter((c) => String(c.targetId) === String(targetId));
   }
@@ -47,16 +52,35 @@ export async function onRequestPost({ request, env }) {
     const date = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}`;
 
     const comments = await readComments(env);
+    const isGuestbook = targetId === 'guestbook';
     const entry = {
       id: Date.now(),
       targetId,
       author,
       text,
-      date
+      date,
+      approved: !isGuestbook
     };
     comments.unshift(entry);
     await env.HOUSIY_KV.put(KV_KEY, JSON.stringify(comments.slice(0, 500)));
-    return json({ ok: true, comment: entry }, 201);
+    return json({ ok: true, pending: isGuestbook, comment: isGuestbook ? null : entry }, 201);
+  } catch {
+    return json({ error: 'Invalid payload' }, 400);
+  }
+}
+
+export async function onRequestPatch({ request, env }) {
+  if (!(await verifyToken(request, env))) return json({ error: 'Unauthorized' }, 401);
+  if (!env.HOUSIY_KV) return json({ error: 'KV not bound' }, 500);
+  try {
+    const body = await request.json();
+    const id = Number(body.id);
+    const comments = await readComments(env);
+    const idx = comments.findIndex((c) => c.id === id);
+    if (idx === -1) return json({ error: 'Comment not found' }, 404);
+    comments[idx].approved = body.approved !== false;
+    await env.HOUSIY_KV.put(KV_KEY, JSON.stringify(comments));
+    return json({ ok: true, comment: comments[idx] });
   } catch {
     return json({ error: 'Invalid payload' }, 400);
   }

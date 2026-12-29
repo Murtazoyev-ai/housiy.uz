@@ -132,23 +132,31 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Timeline Manager -->
         <div class="border border-zinc-800 p-6 bg-zinc-950 space-y-4">
-          <h2 class="text-lg font-bold">Hayot Xronologiyasi</h2>
-          <form onsubmit="addTimeline(event)" class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 id="tlFormHeading" class="text-lg font-bold">Hayot Xronologiyasi</h2>
+            <button id="cancelTimelineEditBtn" type="button" onclick="resetTimelineForm()" class="hidden text-xs font-mono border border-zinc-700 px-2.5 py-1">Bekor qilish</button>
+          </div>
+          <form onsubmit="saveTimeline(event)" class="space-y-2.5">
+            <input type="hidden" id="editTimelineId" value="" />
             <div class="grid grid-cols-2 gap-2">
               <input id="tlYear" required placeholder="Yil (2026)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
               <input id="tlCat" placeholder="Kategoriya (Karera)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
             </div>
             <input id="tlTitle" required placeholder="Sarlavha (UZ)" class="w-full bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
             <textarea id="tlDesc" rows="2" placeholder="Qisqa tavsif..." class="w-full bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs"></textarea>
-            <button type="submit" class="bg-white text-black px-4 py-1.5 text-xs font-semibold">+ Xronologiyaga qo'shish</button>
+            <button id="tlSubmitBtn" type="submit" class="bg-white text-black px-4 py-1.5 text-xs font-semibold">+ Xronologiyaga qo'shish</button>
           </form>
           <div id="adminTimelineList" class="divide-y divide-zinc-800 text-xs"></div>
         </div>
 
         <!-- Collection Manager -->
         <div class="border border-zinc-800 p-6 bg-zinc-950 space-y-4">
-          <h2 class="text-lg font-bold">Shaxsiy Kolleksiya</h2>
-          <form onsubmit="addCollection(event)" class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 id="colFormHeading" class="text-lg font-bold">Shaxsiy Kolleksiya</h2>
+            <button id="cancelCollectionEditBtn" type="button" onclick="resetCollectionForm()" class="hidden text-xs font-mono border border-zinc-700 px-2.5 py-1">Bekor qilish</button>
+          </div>
+          <form onsubmit="saveCollection(event)" class="space-y-2.5">
+            <input type="hidden" id="editCollectionId" value="" />
             <div class="grid grid-cols-2 gap-2">
               <select id="colKind" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs">
                 <option value="book">Kitob</option>
@@ -157,11 +165,12 @@
                 <option value="quote">Iqtibos</option>
                 <option value="project">Loyiha</option>
               </select>
-              <input id="colCreator" placeholder="Muallif / Yil" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+              <input id="colCreator" placeholder="Muallif / Yil (ixtiyoriy)" class="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
             </div>
-            <input id="colTitle" required placeholder="Nomi yoki Iqtibos" class="w-full bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
-            <input id="colNote" placeholder="Qisqa izoh..." class="w-full bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
-            <button type="submit" class="bg-white text-black px-4 py-1.5 text-xs font-semibold">+ Kolleksiyaga qo'shish</button>
+            <input id="colUrl" type="url" oninput="autoDetectColKind(this.value)" placeholder="Havola URL (YouTube, Spotify, Apple Music, SoundCloud...)" class="w-full bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs font-mono" />
+            <input id="colTitle" placeholder="Nomi yoki Iqtibos (faqat havola qo'ysangiz ixtiyoriy)" class="w-full bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <input id="colNote" placeholder="Qisqa izoh (ixtiyoriy)..." class="w-full bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs" />
+            <button id="colSubmitBtn" type="submit" class="bg-white text-black px-4 py-1.5 text-xs font-semibold">+ Kolleksiyaga qo'shish</button>
           </form>
           <div id="adminCollectionList" class="divide-y divide-zinc-800 text-xs"></div>
         </div>
@@ -272,7 +281,8 @@
     async function loadAdminData() {
       const [pR, gR, tR, cR, cmR] = await Promise.all([
         fetch('/api/posts?includeDrafts=1', { credentials: 'same-origin' }),
-        fetch('/api/gallery'), fetch('/api/timeline'), fetch('/api/collection'), fetch('/api/comments')
+        fetch('/api/gallery'), fetch('/api/timeline'), fetch('/api/collection'),
+        fetch('/api/comments?includePending=1', { credentials: 'same-origin' })
       ]);
       adminPosts = (await pR.json()).posts || [];
       galleryLinks = (await gR.json()).items || [];
@@ -438,36 +448,145 @@
     }
 
     // Timeline & Collection & Comments
-    async function addTimeline(e) {
+    function editTimeline(id) {
+      const item = timelineItems.find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById('editTimelineId').value = item.id;
+      document.getElementById('tlFormHeading').textContent = 'Xronologiyani tahrirlash #' + item.id;
+      document.getElementById('cancelTimelineEditBtn').classList.remove('hidden');
+      document.getElementById('tlSubmitBtn').textContent = 'Saqlash';
+      document.getElementById('tlYear').value = item.year || '';
+      document.getElementById('tlCat').value = item.category || '';
+      document.getElementById('tlTitle').value = item.titleUz || '';
+      document.getElementById('tlDesc').value = item.descUz || '';
+    }
+    function resetTimelineForm() {
+      document.getElementById('editTimelineId').value = '';
+      document.getElementById('tlFormHeading').textContent = 'Hayot Xronologiyasi';
+      document.getElementById('cancelTimelineEditBtn').classList.add('hidden');
+      document.getElementById('tlSubmitBtn').textContent = "+ Xronologiyaga qo'shish";
+      document.querySelector('form[onsubmit="saveTimeline(event)"]').reset();
+    }
+    async function saveTimeline(e) {
       e.preventDefault();
+      const editId = document.getElementById('editTimelineId').value;
       await fetch('/api/timeline', {
-        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ year: document.getElementById('tlYear').value, category: document.getElementById('tlCat').value, titleUz: document.getElementById('tlTitle').value, descUz: document.getElementById('tlDesc').value })
+        method: editId ? 'PUT' : 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: editId ? Number(editId) : undefined,
+          year: document.getElementById('tlYear').value,
+          category: document.getElementById('tlCat').value,
+          titleUz: document.getElementById('tlTitle').value,
+          descUz: document.getElementById('tlDesc').value
+        })
       });
-      e.target.reset(); await loadAdminData();
+      resetTimelineForm();
+      await loadAdminData();
     }
     async function deleteTimeline(id) { await fetch('/api/timeline?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' }); await loadAdminData(); }
     function renderAdminTimeline() {
-      document.getElementById('adminTimelineList').innerHTML = timelineItems.map((x) => `<div class="py-2 flex justify-between items-center"><span><b>${escapeHtml(x.year)}</b> · ${escapeHtml(x.titleUz)}</span><button onclick="deleteTimeline(${Number(x.id)})" class="text-red-400">✕</button></div>`).join('');
+      document.getElementById('adminTimelineList').innerHTML = timelineItems.map((x) => `
+        <div class="py-2 flex justify-between items-center gap-2">
+          <span class="truncate"><b>${escapeHtml(x.year)}</b> · ${escapeHtml(x.titleUz)}</span>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="editTimeline(${Number(x.id)})" class="border border-zinc-700 px-2 py-0.5 hover:border-white">Tahrirlash</button>
+            <button onclick="deleteTimeline(${Number(x.id)})" class="text-red-400 px-1">✕</button>
+          </div>
+        </div>`).join('');
     }
 
-    async function addCollection(e) {
+    function autoDetectColKind(url) {
+      if (!url || document.getElementById('editCollectionId').value) return;
+      const u = url.toLowerCase();
+      if (/(open\.spotify\.com|music\.apple\.com|soundcloud\.com|music\.yandex\.|deezer\.com|bandcamp\.com|music\.youtube\.com)/.test(u)) {
+        document.getElementById('colKind').value = 'music';
+      }
+    }
+    function editCollection(id) {
+      const item = collectionItems.find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById('editCollectionId').value = item.id;
+      document.getElementById('colFormHeading').textContent = 'Kolleksiyani tahrirlash #' + item.id;
+      document.getElementById('cancelCollectionEditBtn').classList.remove('hidden');
+      document.getElementById('colSubmitBtn').textContent = 'Saqlash';
+      document.getElementById('colKind').value = item.kind || 'book';
+      document.getElementById('colCreator').value = item.creator || '';
+      document.getElementById('colUrl').value = item.url || '';
+      document.getElementById('colTitle').value = item.title || '';
+      document.getElementById('colNote').value = item.noteUz || '';
+    }
+    function resetCollectionForm() {
+      document.getElementById('editCollectionId').value = '';
+      document.getElementById('colFormHeading').textContent = 'Shaxsiy Kolleksiya';
+      document.getElementById('cancelCollectionEditBtn').classList.add('hidden');
+      document.getElementById('colSubmitBtn').textContent = "+ Kolleksiyaga qo'shish";
+      document.querySelector('form[onsubmit="saveCollection(event)"]').reset();
+    }
+    async function saveCollection(e) {
       e.preventDefault();
+      const title = document.getElementById('colTitle').value.trim();
+      const url = document.getElementById('colUrl').value.trim();
+      if (!title && !url) {
+        alert("Kamida nomi yoki havola (URL) kiriting.");
+        return;
+      }
+      const editId = document.getElementById('editCollectionId').value;
       await fetch('/api/collection', {
-        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind: document.getElementById('colKind').value, creator: document.getElementById('colCreator').value, title: document.getElementById('colTitle').value, noteUz: document.getElementById('colNote').value })
+        method: editId ? 'PUT' : 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: editId ? Number(editId) : undefined,
+          kind: document.getElementById('colKind').value,
+          creator: document.getElementById('colCreator').value,
+          url,
+          title,
+          noteUz: document.getElementById('colNote').value
+        })
       });
-      e.target.reset(); await loadAdminData();
+      resetCollectionForm();
+      await loadAdminData();
     }
     async function deleteCollection(id) { await fetch('/api/collection?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' }); await loadAdminData(); }
     function renderAdminCollection() {
-      document.getElementById('adminCollectionList').innerHTML = collectionItems.map((x) => `<div class="py-2 flex justify-between items-center"><span>[${escapeHtml(x.kind)}] ${escapeHtml(x.title)}</span><button onclick="deleteCollection(${Number(x.id)})" class="text-red-400">✕</button></div>`).join('');
+      document.getElementById('adminCollectionList').innerHTML = collectionItems.map((x) => `
+        <div class="py-2 flex justify-between items-center gap-2">
+          <span class="truncate">[${escapeHtml(x.kind)}] ${escapeHtml(x.title || x.url)}</span>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="editCollection(${Number(x.id)})" class="border border-zinc-700 px-2 py-0.5 hover:border-white">Tahrirlash</button>
+            <button onclick="deleteCollection(${Number(x.id)})" class="text-red-400 px-1">✕</button>
+          </div>
+        </div>`).join('');
     }
 
+    async function approveComment(id, approved = true) {
+      await fetch('/api/comments', {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, approved })
+      });
+      await loadAdminData();
+    }
     async function deleteComment(id) { await fetch('/api/comments?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' }); await loadAdminData(); }
     function renderAdminComments() {
-      document.getElementById('adminCommentsList').innerHTML = commentsList.length
-        ? commentsList.map((c) => `<div class="py-2 flex justify-between items-center gap-4"><span><b>${escapeHtml(c.author)}</b> (${escapeHtml(c.targetId)}): ${escapeHtml(c.text)}</span><button onclick="deleteComment(${Number(c.id)})" class="text-red-400 shrink-0">O'chirish</button></div>`).join('')
+      const sorted = [...commentsList].sort((a, b) => ((a.approved === false ? 0 : 1) - (b.approved === false ? 0 : 1)) || b.id - a.id);
+      document.getElementById('adminCommentsList').innerHTML = sorted.length
+        ? sorted.map((c) => {
+            const isPending = c.approved === false;
+            return `<div class="py-2.5 flex justify-between items-center gap-4">
+              <div class="min-w-0">
+                ${isPending ? '<span class="inline-block font-mono text-[10px] px-1.5 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 mr-2">KUTILMOQDA</span>' : ''}
+                <span><b>${escapeHtml(c.author)}</b> (${escapeHtml(c.targetId)}): ${escapeHtml(c.text)}</span>
+              </div>
+              <div class="flex gap-2 shrink-0">
+                ${isPending ? `<button onclick="approveComment(${Number(c.id)}, true)" class="text-emerald-400 border border-emerald-800 px-2.5 py-1 hover:bg-emerald-950">Tasdiqlash</button>` : ''}
+                <button onclick="deleteComment(${Number(c.id)})" class="text-red-400 border border-red-900/50 px-2.5 py-1 hover:bg-red-950">O'chirish</button>
+              </div>
+            </div>`;
+          }).join('')
         : '<p class="opacity-50 py-2">Izohlar yo‘q.</p>';
     }
 
