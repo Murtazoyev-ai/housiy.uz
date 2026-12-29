@@ -37,7 +37,7 @@ async function readTimeline(env) {
 
 export async function onRequestGet({ env }) {
   const items = await readTimeline(env);
-  items.sort((a, b) => String(b.year).localeCompare(String(a.year)) || b.id - a.id);
+  items.sort((a, b) => String(a.year).localeCompare(String(b.year), undefined, { numeric: true }) || a.id - b.id);
   return json({ items });
 }
 
