@@ -134,16 +134,6 @@
           </div>
         </div>
 
-        <!-- Post Type Filters -->
-        <div class="flex flex-wrap gap-2 text-xs font-mono" id="postFilters">
-          <button onclick="filterPosts('all')" data-filter="all" class="filter-btn px-3.5 py-1.5 border border-current rounded-full bg-white text-black" data-i18n="filterAll">Barchasi</button>
-          <button onclick="filterPosts('text')" data-filter="text" class="filter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="filterText">Matn</button>
-          <button onclick="filterPosts('image')" data-filter="image" class="filter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="filterImage">Rasmlar</button>
-          <button onclick="filterPosts('video')" data-filter="video" class="filter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="filterVideo">Videolar</button>
-          <button onclick="filterPosts('audio')" data-filter="audio" class="filter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="filterAudio">Audio</button>
-          <button onclick="filterPosts('link')" data-filter="link" class="filter-btn px-3.5 py-1.5 border border-zinc-700/60 rounded-full opacity-65 hover:opacity-100" data-i18n="filterLink">Havolalar</button>
-        </div>
-
         <!-- Active Tag Filter Bar -->
         <div id="tagsBar" class="flex flex-wrap items-center gap-2 text-[11px] font-mono"></div>
       </div>
@@ -794,7 +784,6 @@
       const q = state.postSearch.trim().toLowerCase();
 
       const list = state.posts.filter((p) => {
-        if (state.postFilter !== 'all' && p.type !== state.postFilter) return false;
         if (state.postYear !== 'all' && String(p.year) !== String(state.postYear)) return false;
         if (state.postTag !== 'all' && !(p.tags || []).includes(state.postTag)) return false;
         if (q) {
@@ -814,32 +803,45 @@
         const title = escapeHtml((lang === 'en' && p.titleEn) ? p.titleEn : p.title);
         const content = escapeHtml((lang === 'en' && p.contentEn) ? p.contentEn : p.content);
 
-        let mediaHtml = '';
-        const rawImgs = (p.mediaUrls && p.mediaUrls.length) ? p.mediaUrls : (p.type === 'image' && p.mediaUrl ? [p.mediaUrl] : []);
-        const imgs = rawImgs.map((u) => safeUrl(u, { allowRelative: true })).filter(Boolean);
+        const allMedia = [...new Set([p.mediaUrl, ...(p.mediaUrls || [])].map((u) => safeUrl(u, { allowRelative: true })).filter(Boolean))];
+        const imgs = [];
+        const videos = [];
+        const audios = [];
+        for (const u of allMedia) {
+          const yt = getYouTubeEmbed(u);
+          if (yt) {
+            videos.push({ kind: 'yt', src: yt });
+          } else if (/\.(mp4|webm|mov|m4v|ogv)(\?|$)/i.test(u) || (p.type === 'video' && u === safeUrl(p.mediaUrl, { allowRelative: true }))) {
+            videos.push({ kind: 'video', src: u });
+          } else if (/\.(mp3|wav|ogg|m4a|aac|flac|opus)(\?|$)/i.test(u) || (p.type === 'audio' && u === safeUrl(p.mediaUrl, { allowRelative: true }))) {
+            audios.push(u);
+          } else {
+            imgs.push(u);
+          }
+        }
+
+        const mediaBlocks = [];
         if (imgs.length > 1) {
           const idx = state.carouselIdx[pid] || 0;
-          mediaHtml = `
+          mediaBlocks.push(`
             <div class="mb-5 relative border border-zinc-700/40 bg-zinc-900 overflow-hidden">
               <img id="carousel-img-${pid}" src="${escapeHtml(imgs[idx])}" alt="${title || 'Post'}" class="w-full max-h-96 object-cover" loading="lazy" />
               <button onclick="moveCarousel(${pid}, -1, ${imgs.length})" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/70 text-white flex items-center justify-center text-sm hover:bg-black">‹</button>
               <button onclick="moveCarousel(${pid}, 1, ${imgs.length})" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/70 text-white flex items-center justify-center text-sm hover:bg-black">›</button>
               <span id="carousel-count-${pid}" class="absolute bottom-2 right-2 bg-black/75 text-white font-mono text-[10px] px-2 py-0.5">${idx + 1} / ${imgs.length}</span>
-            </div>`;
+            </div>`);
         } else if (imgs.length === 1) {
-          mediaHtml = `<div class="mb-5 overflow-hidden border border-zinc-700/40 bg-zinc-900"><img src="${escapeHtml(imgs[0])}" alt="${title || 'Post'}" class="w-full max-h-96 object-cover" loading="lazy" /></div>`;
-        } else if (p.type === 'video' && p.mediaUrl) {
-          const yt = getYouTubeEmbed(p.mediaUrl);
-          const safeMedia = safeUrl(p.mediaUrl, { allowRelative: true });
-          mediaHtml = yt
-            ? `<div class="mb-5 aspect-video border border-zinc-700/40 overflow-hidden bg-black"><iframe src="${escapeHtml(yt)}" class="w-full h-full" allowfullscreen frameborder="0"></iframe></div>`
-            : (safeMedia ? `<div class="mb-5 border border-zinc-700/40 overflow-hidden bg-black"><video src="${escapeHtml(safeMedia)}" controls class="w-full max-h-96"></video></div>` : '');
-        } else if (p.type === 'audio' && p.mediaUrl) {
-          const safeMedia = safeUrl(p.mediaUrl, { allowRelative: true });
-          if (safeMedia) {
-            mediaHtml = `<div class="mb-5 p-4 border border-zinc-700/50 bg-zinc-900/40"><audio src="${escapeHtml(safeMedia)}" controls class="w-full"></audio></div>`;
-          }
+          mediaBlocks.push(`<div class="mb-5 overflow-hidden border border-zinc-700/40 bg-zinc-900"><img src="${escapeHtml(imgs[0])}" alt="${title || 'Post'}" class="w-full max-h-96 object-cover" loading="lazy" /></div>`);
         }
+        for (const v of videos) {
+          mediaBlocks.push(v.kind === 'yt'
+            ? `<div class="mb-5 aspect-video border border-zinc-700/40 overflow-hidden bg-black"><iframe src="${escapeHtml(v.src)}" class="w-full h-full" allowfullscreen frameborder="0"></iframe></div>`
+            : `<div class="mb-5 border border-zinc-700/40 overflow-hidden bg-black"><video src="${escapeHtml(v.src)}" controls class="w-full max-h-96"></video></div>`);
+        }
+        for (const a of audios) {
+          mediaBlocks.push(`<div class="mb-5 p-4 border border-zinc-700/50 bg-zinc-900/40"><audio src="${escapeHtml(a)}" controls class="w-full"></audio></div>`);
+        }
+        const mediaHtml = mediaBlocks.join('');
 
         const safeLinkUrl = safeUrl(p.linkUrl);
         const linkHtml = safeLinkUrl ? `
@@ -862,7 +864,6 @@
               <div class="flex items-center justify-between text-[11px] font-mono opacity-55 mb-4">
                 <span class="uppercase tracking-widest flex items-center gap-2">
                   ${p.pinned ? `<span class="px-1.5 py-0.5 bg-white text-black font-semibold text-[9px]">${escapeHtml(t.pinnedLabel)}</span>` : ''}
-                  ${escapeHtml(p.type)}
                 </span>
                 <span>${escapeHtml(p.date)}</span>
               </div>

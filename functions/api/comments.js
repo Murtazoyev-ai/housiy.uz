@@ -78,7 +78,17 @@ export async function onRequestPatch({ request, env }) {
     const comments = await readComments(env);
     const idx = comments.findIndex((c) => c.id === id);
     if (idx === -1) return json({ error: 'Comment not found' }, 404);
-    comments[idx].approved = body.approved !== false;
+    if (body.approved !== undefined) {
+      comments[idx].approved = body.approved !== false;
+    }
+    if (body.author !== undefined) {
+      const author = String(body.author).trim().slice(0, 60);
+      if (author) comments[idx].author = author;
+    }
+    if (body.text !== undefined) {
+      const text = String(body.text).trim().slice(0, 800);
+      if (text) comments[idx].text = text;
+    }
     await env.HOUSIY_KV.put(KV_KEY, JSON.stringify(comments));
     return json({ ok: true, comment: comments[idx] });
   } catch {
