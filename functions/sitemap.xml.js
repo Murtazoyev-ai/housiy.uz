@@ -1,24 +1,4 @@
-const KV_KEY = 'posts_v1';
-
-const SEED_POSTS = [
-  {
-    id: 1,
-    draft: false,
-    date: '25.12.2026'
-  }
-];
-
-async function readPosts(env) {
-  if (!env.HOUSIY_KV) return SEED_POSTS;
-  const raw = await env.HOUSIY_KV.get(KV_KEY);
-  if (!raw) return SEED_POSTS;
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : SEED_POSTS;
-  } catch {
-    return SEED_POSTS;
-  }
-}
+import { CANONICAL_ORIGIN, readPublishedPosts } from './_lib/posts.js';
 
 function toIsoDate(dateStr) {
   const m = String(dateStr || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
@@ -35,13 +15,11 @@ function escapeXml(str) {
     .replace(/'/g, '&apos;');
 }
 
-export async function onRequestGet({ request, env }) {
-  const origin = new URL(request.url).origin;
-  const posts = (await readPosts(env)).filter((p) => !p.draft);
-  posts.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.id - a.id);
+export async function onRequestGet({ env }) {
+  const posts = await readPublishedPosts(env);
 
   const staticPaths = [
-    { loc: `${origin}/`, priority: '1.0', changefreq: 'weekly' }
+    { loc: `${CANONICAL_ORIGIN}/`, priority: '1.0', changefreq: 'weekly' }
   ];
 
   const staticXml = staticPaths
@@ -57,7 +35,7 @@ export async function onRequestGet({ request, env }) {
   const postXml = posts
     .map(
       (p) => `  <url>
-    <loc>${escapeXml(`${origin}/?post=${encodeURIComponent(p.id)}`)}</loc>
+    <loc>${escapeXml(`${CANONICAL_ORIGIN}/?post=${encodeURIComponent(p.id)}`)}</loc>
     <lastmod>${toIsoDate(p.date)}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
